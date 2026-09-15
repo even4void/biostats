@@ -1,5 +1,6 @@
 version 13
 set more off
+set scheme plotplain
 log using hand02, replace
 
 // FEV data
@@ -27,12 +28,12 @@ twoway kdensity age, name(h1)
 twoway kdensity fev, name(h2)
 twoway kdensity height, name(h3)
 graph combine h1 h2 h3, row(1)
-graph export "figs/fig-02-01.eps", replace
+graph export "figs/fig-02-01.pdf", replace
 
 graph box age, over(smoke) over(sex) name(h4)
 graph box fev, over(smoke) over(sex) name(h5)
 graph combine h4 h5, row(2)
-graph export "figs/fig-02-02.eps", replace
+graph export "figs/fig-02-02.pdf", replace
 
 twoway scatter fev age if sex == 1, ytitle(FEV) mc(ebblue) ms(oh) ///
   || scatter fev age if sex == 2, mc(orange) ms(oh) ///
@@ -41,14 +42,14 @@ twoway scatter fev height if sex == 1, ytitle(Height) mc(ebblue) ms(oh) ///
   || scatter fev height if sex == 2, mc(orange) ms(oh) ///
   || lowess fev height, legend(off) name(h7)
 graph combine h6 h7, row(1)
-graph export "figs/fig-02-03.eps", replace
+graph export "figs/fig-02-03.pdf", replace
 
 regress fev height
 predict yhat
 predict double rstd, rstandard
 
 lowess rstd yhat, yline(-2) yline(2)
-graph export "figs/fig-02-04.eps", replace
+graph export "figs/fig-02-04.pdf", replace
 
 generate fevsqr3 = fev^(1/3)
 drop yhat rstd
@@ -63,7 +64,7 @@ twoway lowess rstd yhat, ms(i) yline(-2) yline(2) ///
   || scatter rstd yhat if outliers, mlabel(id_) ///
   || scatter rstd yhat if outliers == 0, ms(oh) ///
   legend(off) ytitle(Standard residuals) ms(o)
-graph export "figs/fig-02-05.eps", replace
+graph export "figs/fig-02-05.pdf", replace
 
 predict cook, cooksd, if e(sample)
 dfbeta
@@ -79,7 +80,7 @@ regress fev heightpw*
 predict yhat2
 label variable yhat2 "Orthogonal polynomials"
 estimates store m2
-// Note: To reproduce rms::rcs, we would need the following steps:
+// Note: To reproduce rms::rcs, we would need the following s.pdf:
 // _pctile height, p(10 50 90)
 // local k1 = r(r1)
 // local k2 = r(r2)
@@ -105,7 +106,7 @@ twoway scatter fev height, ms(oh) ///
   || connected yhat3 height, sort(height) ms(i) lc(erose) lp(l) ///
   || connected yhat4 height, sort(height) ms(i) lc(stone) lp(l) ///
   ytitle(Fitted values) legend(order(2 3 4 5) position(11) ring(0))
-graph export "figs/fig-02-06.eps", replace
+graph export "figs/fig-02-06.pdf", replace
 
 regress fev c.smoke
 
@@ -127,8 +128,13 @@ anova fev ageQ4
 
 gen high = 6
 gen low = 0
-graph twoway (rarea low high age if age <= 9, sort color(gs14)) (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medlarge))) (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge))) (lowess fev age if smoke == 1, lc(orange) lp(l)) (lowess fev age if smoke == 2, lc(ebblue) lp(l)), legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
-graph export "figs/fig-02-07.eps", replace
+graph twoway (rarea low high age if age <= 9, sort color(gs14)) ///
+  (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medlarge))) ///
+  (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge))) ///
+  (lowess fev age if smoke == 1, lc(orange) lp(l)) ///
+  (lowess fev age if smoke == 2, lc(ebblue) lp(l)), ///
+  legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
+graph export "figs/fig-02-07.pdf", replace
 
 drop high low
 
@@ -142,8 +148,12 @@ estimates drop m*
 
 regress fev age ib2.smoke c.age#ib2.smoke
 
-graph twoway (lfitci fev age if smoke == 1, lc(orange) acolor(gs14) fcolor(gs14) lp(l)) (lfitci fev age if smoke == 2, lc(ebblue) acolor(gs14) fcolor(gs14) lp(l)) (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medlarge))) (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge))), legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
-graph export "figs/fig-02-08.eps", replace
+graph twoway (lfitci fev age if smoke == 1, lc(orange) acolor(gs14) fcolor(gs14) lp(l)) ///
+  (lfitci fev age if smoke == 2, lc(ebblue) acolor(gs14) fcolor(gs14) lp(l)) ///
+  (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medlarge))) ///
+  (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge))), ///
+  legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
+graph export "figs/fig-02-08.pdf", replace
 
 gen age2 = age^2
 regress fev age age2 ib2.smoke c.age#ib2.smoke

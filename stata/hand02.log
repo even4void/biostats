@@ -1,8 +1,8 @@
--------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  /home/chl/cwd/biostats/stata/hand02.log
+       log:  /Users/chl/cwd/biostats/stata/hand02.log
   log type:  text
- opened on:  12 Feb 2023, 10:54:03
+ opened on:  15 Sep 2026, 15:11:10
 
 . 
 . // FEV data
@@ -15,12 +15,12 @@ id      age     fev     height  sex     smoke
 
 . summarize id-height
 
-    Variable |       Obs        Mean    Std. Dev.       Min        Max
--------------+--------------------------------------------------------
-          id |       654    37169.57    23690.86        201      90001
-         age |       654    9.931193    2.953935          3         19
-         fev |       654     2.63678    .8670591       .791      5.793
-      height |       654    61.14358    5.703513         46         74
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+          id |        654    37169.57    23690.86        201      90001
+         age |        654    9.931193    2.953935          3         19
+         fev |        654     2.63678    .8670591       .791      5.793
+      height |        654    61.14358    5.703513         46         74
 
 . tabulate sex
 
@@ -43,20 +43,20 @@ non-current smoker |        589       90.06      100.00
 . 
 . codebook age
 
--------------------------------------------------------------------------------
-age                                                                 (unlabeled)
--------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------
+age                                                                                             (unlabeled)
+-----------------------------------------------------------------------------------------------------------
 
-                  type:  numeric (byte)
+                  Type: Numeric (byte)
 
-                 range:  [3,19]                       units:  1
-         unique values:  17                       missing .:  0/654
+                 Range: [3,19]                        Units: 1
+         Unique values: 17                        Missing .: 0/654
 
-                  mean:   9.93119
-              std. dev:   2.95394
+                  Mean: 9.93119
+             Std. dev.: 2.95394
 
-           percentiles:        10%       25%       50%       75%       90%
-                                 6         8        10        12        14
+           Percentiles:     10%       25%       50%       75%       90%
+                              6         8        10        12        14
 
 . replace age = 4 if age == 3
 (2 real changes made)
@@ -92,8 +92,8 @@ age                                                                 (unlabeled)
 
 . graph combine h1 h2 h3, row(1)
 
-. graph export "figs/fig-02-01.eps", replace
-(file figs/fig-02-01.eps written in EPS format)
+. graph export "figs/fig-02-01.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-01.pdf saved as PDF format
 
 . 
 . graph box age, over(smoke) over(sex) name(h4)
@@ -102,8 +102,8 @@ age                                                                 (unlabeled)
 
 . graph combine h4 h5, row(2)
 
-. graph export "figs/fig-02-02.eps", replace
-(file figs/fig-02-02.eps written in EPS format)
+. graph export "figs/fig-02-02.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-02.pdf saved as PDF format
 
 . 
 . twoway scatter fev age if sex == 1, ytitle(FEV) mc(ebblue) ms(oh) ///
@@ -116,21 +116,21 @@ age                                                                 (unlabeled)
 
 . graph combine h6 h7, row(1)
 
-. graph export "figs/fig-02-03.eps", replace
-(file figs/fig-02-03.eps written in EPS format)
+. graph export "figs/fig-02-03.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-03.pdf saved as PDF format
 
 . 
 . regress fev height
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  1,   652) = 1994.73
-       Model |   369.98585     1   369.98585           Prob > F      =  0.0000
-    Residual |  120.933983   652  .185481569           R-squared     =  0.7537
--------------+------------------------------           Adj R-squared =  0.7533
-       Total |  490.919833   653  .751791475           Root MSE      =  .43068
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(1, 652)       =   1994.73
+       Model |   369.98585         1   369.98585   Prob > F        =    0.0000
+    Residual |  120.933983       652  .185481569   R-squared       =    0.7537
+-------------+----------------------------------   Adj R-squared   =    0.7533
+       Total |  490.919833       653  .751791475   Root MSE        =    .43068
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
       height |   .0519589   .0011634    44.66   0.000     .0496745    .0542433
        _cons |  -5.432679   .1814599   -29.94   0.000    -5.788995   -5.076362
@@ -144,8 +144,8 @@ age                                                                 (unlabeled)
 . 
 . lowess rstd yhat, yline(-2) yline(2)
 
-. graph export "figs/fig-02-04.eps", replace
-(file figs/fig-02-04.eps written in EPS format)
+. graph export "figs/fig-02-04.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-04.pdf saved as PDF format
 
 . 
 . generate fevsqr3 = fev^(1/3)
@@ -173,86 +173,74 @@ id_ generated as str5
 >   || scatter rstd yhat if outliers == 0, ms(oh) ///
 >   legend(off) ytitle(Standard residuals) ms(o)
 
-. graph export "figs/fig-02-05.eps", replace
-(file figs/fig-02-05.eps written in EPS format)
+. graph export "figs/fig-02-05.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-05.pdf saved as PDF format
 
 . 
 . predict cook, cooksd, if e(sample)
 
 . dfbeta
-                       _dfbeta_1: dfbeta(height)
+
+Generating DFBETA variable ...
+
+    _dfbeta_1: DFBETA height
 
 . list in 1/5
 
-     +------------------------------------------------------------------+
-  1. |  id  | id_  |  age  |    fev  |      lfev  |  height  |     sex  |
-     | 301  | 301  |    9  |  1.708  |  .5353231  |  144.78  |  female  |
-     |-------------------------------+-----------------------+----------|
-     |              smoke |  fevsqr3 |     yhat |       rstd | outliers |
-     | non-current smoker | 1.195352 | 1.268072 | -1.0571598 |        0 |
-     |------------------------------------------------------------------|
-     |                cook            |            _dfbet~1             |
-     |            .0013091            |            .0300929             |
-     +------------------------------------------------------------------+
+     +-------------------------------------------------------------------------------------------------+
+  1. |  id | id_ | age |   fev |     lfev | height |    sex |              smoke |  fevsqr3 |     yhat |
+     | 301 | 301 |   9 | 1.708 | .5353231 | 144.78 | female | non-current smoker | 1.195352 | 1.268072 |
+     |-------------------------+-----------------------------------------------------------------------|
+     |             rstd        |       outliers        |           cook        |       _dfbet~1        |
+     |       -1.0571598        |              0        |       .0013091        |       .0300929        |
+     +-------------------------------------------------------------------------------------------------+
 
-     +------------------------------------------------------------------+
-  2. |  id  | id_  |  age  |    fev  |      lfev  |  height  |     sex  |
-     | 451  | 451  |    8  |  1.724  |  .5446472  |  171.45  |  female  |
-     |-------------------------------+-----------------------+----------|
-     |              smoke |  fevsqr3 |     yhat |       rstd | outliers |
-     | non-current smoker | 1.199073 | 1.514051 | -4.5814713 |        1 |
-     |------------------------------------------------------------------|
-     |                cook            |            _dfbet~1             |
-     |            .0361334            |              -.2033             |
-     +------------------------------------------------------------------+
+     +-------------------------------------------------------------------------------------------------+
+  2. |  id | id_ | age |   fev |     lfev | height |    sex |              smoke |  fevsqr3 |     yhat |
+     | 451 | 451 |   8 | 1.724 | .5446472 | 171.45 | female | non-current smoker | 1.199073 | 1.514051 |
+     |-------------------------+-----------------------------------------------------------------------|
+     |             rstd        |       outliers        |           cook        |       _dfbet~1        |
+     |       -4.5814713        |              1        |       .0361334        |         -.2033        |
+     +-------------------------------------------------------------------------------------------------+
 
-     +------------------------------------------------------------------+
-  3. |  id  | id_  |  age  |    fev  |      lfev  |  height  |     sex  |
-     | 501  | 501  |    7  |   1.72  |  .5423243  |  138.43  |  female  |
-     |-------------------------------+-----------------------+----------|
-     |              smoke |  fevsqr3 |     yhat |       rstd | outliers |
-     | non-current smoker | 1.198145 | 1.209506 | -.16526087 |        0 |
-     |------------------------------------------------------------------|
-     |                cook            |            _dfbet~1             |
-     |            .0000494            |            .0075411             |
-     +------------------------------------------------------------------+
+     +-------------------------------------------------------------------------------------------------+
+  3. |  id | id_ | age |   fev |     lfev | height |    sex |              smoke |  fevsqr3 |     yhat |
+     | 501 | 501 |   7 |  1.72 | .5423243 | 138.43 | female | non-current smoker | 1.198145 | 1.209506 |
+     |-------------------------+-----------------------------------------------------------------------|
+     |             rstd        |       outliers        |           cook        |       _dfbet~1        |
+     |       -.16526087        |              0        |       .0000494        |       .0075411        |
+     +-------------------------------------------------------------------------------------------------+
 
-     +------------------------------------------------------------------+
-  4. |  id  | id_  |  age  |    fev  |      lfev  |  height  |     sex  |
-     | 642  | 642  |    9  |  1.558  |  .4434029  |  134.62  |    male  |
-     |-------------------------------+-----------------------+----------|
-     |              smoke |  fevsqr3 |     yhat |       rstd | outliers |
-     | non-current smoker | 1.159282 | 1.174366 | -.21953693 |        0 |
-     |------------------------------------------------------------------|
-     |                cook            |            _dfbet~1             |
-     |            .0001126            |            .0122862             |
-     +------------------------------------------------------------------+
+     +-------------------------------------------------------------------------------------------------+
+  4. |  id | id_ | age |   fev |     lfev | height |    sex |              smoke |  fevsqr3 |     yhat |
+     | 642 | 642 |   9 | 1.558 | .4434029 | 134.62 |   male | non-current smoker | 1.159282 | 1.174366 |
+     |-------------------------+-----------------------------------------------------------------------|
+     |             rstd        |       outliers        |           cook        |       _dfbet~1        |
+     |       -.21953693        |              0        |       .0001126        |       .0122862        |
+     +-------------------------------------------------------------------------------------------------+
 
-     +------------------------------------------------------------------+
-  5. |  id  | id_  |  age  |    fev  |      lfev  |  height  |     sex  |
-     | 901  | 901  |    9  |  1.895  |  .6392188  |  144.78  |    male  |
-     |-------------------------------+-----------------------+----------|
-     |              smoke |  fevsqr3 |     yhat |       rstd | outliers |
-     | non-current smoker | 1.237475 | 1.268072 | -.44480848 |        0 |
-     |------------------------------------------------------------------|
-     |                cook            |            _dfbet~1             |
-     |            .0002318            |            .0126529             |
-     +------------------------------------------------------------------+
+     +-------------------------------------------------------------------------------------------------+
+  5. |  id | id_ | age |   fev |     lfev | height |    sex |              smoke |  fevsqr3 |     yhat |
+     | 901 | 901 |   9 | 1.895 | .6392188 | 144.78 |   male | non-current smoker | 1.237475 | 1.268072 |
+     |-------------------------+-----------------------------------------------------------------------|
+     |             rstd        |       outliers        |           cook        |       _dfbet~1        |
+     |       -.44480848        |              0        |       .0002318        |       .0126529        |
+     +-------------------------------------------------------------------------------------------------+
 
 . 
 . gen height2 = height^2
 
 . regress fev height height2
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  2,   651) = 1115.40
-       Model |  380.020687     2  190.010344           Prob > F      =  0.0000
-    Residual |  110.899146   651  .170351991           R-squared     =  0.7741
--------------+------------------------------           Adj R-squared =  0.7734
-       Total |  490.919833   653  .751791475           Root MSE      =  .41274
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(2, 651)       =   1115.40
+       Model |  380.020687         2  190.010344   Prob > F        =    0.0000
+    Residual |  110.899146       651  .170351991   R-squared       =    0.7741
+-------------+----------------------------------   Adj R-squared   =    0.7734
+       Total |  490.919833       653  .751791475   Root MSE        =    .41274
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
       height |  -.0984444   .0196281    -5.02   0.000    -.1369864   -.0599024
      height2 |   .0004891   .0000637     7.68   0.000     .0003639    .0006142
@@ -270,15 +258,15 @@ id_ generated as str5
 
 . regress fev heightpw*
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  3,   650) =  742.75
-       Model |   380.05409     3  126.684697           Prob > F      =  0.0000
-    Residual |  110.865744   650  .170562683           R-squared     =  0.7742
--------------+------------------------------           Adj R-squared =  0.7731
-       Total |  490.919833   653  .751791475           Root MSE      =  .41299
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(3, 650)       =    742.75
+       Model |   380.05409         3  126.684697   Prob > F        =    0.0000
+    Residual |  110.865744       650  .170562683   R-squared       =    0.7742
+-------------+----------------------------------   Adj R-squared   =    0.7731
+       Total |  490.919833       653  .751791475   Root MSE        =    .41299
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
    heightpw1 |   .7521487   .0161493    46.57   0.000     .7204376    .7838597
    heightpw2 |     .12387   .0161493     7.67   0.000      .092159    .1555811
@@ -293,7 +281,7 @@ id_ generated as str5
 
 . estimates store m2
 
-. // Note: To reproduce rms::rcs, we would need the following steps:
+. // Note: To reproduce rms::rcs, we would need the following s.pdf:
 . // _pctile height, p(10 50 90)
 . // local k1 = r(r1)
 . // local k2 = r(r2)
@@ -303,15 +291,15 @@ id_ generated as str5
 
 . regress fev height3*
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  4,   649) =  564.90
-       Model |  381.379725     4  95.3449313           Prob > F      =  0.0000
-    Residual |  109.540108   649   .16878291           R-squared     =  0.7769
--------------+------------------------------           Adj R-squared =  0.7755
-       Total |  490.919833   653  .751791475           Root MSE      =  .41083
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(4, 649)       =    564.90
+       Model |  381.379725         4  95.3449313   Prob > F        =    0.0000
+    Residual |  109.540108       649   .16878291   R-squared       =    0.7769
+-------------+----------------------------------   Adj R-squared   =    0.7755
+       Total |  490.919833       653  .751791475   Root MSE        =    .41083
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
     height31 |   .0257469   .0053138     4.85   0.000     .0153126    .0361812
     height32 |    .068904   .0209349     3.29   0.001     .0277957    .1100123
@@ -332,26 +320,28 @@ id_ generated as str5
 (....10%....20%....30%....40%....50%....60%....70%....80%....90%....100%)
 
 Fractional polynomial comparisons:
--------------------------------------------------------------------------------
-      height |   df    Deviance  Res. s.d.   Dev. dif.   P(*)   Powers
--------------+-----------------------------------------------------------------
-     omitted |    0   1668.387      0.867    973.124    0.000               
-      linear |    1    752.109      0.431     56.847    0.000   1           
+------------------------------------------------------------------------------
+             | Test              Residual   Deviance
+      height |   df   Deviance   std. dev.      diff.       P   Powers
+-------------+----------------------------------------------------------------
+     omitted |    4   1668.387      0.867    973.124    0.000               
+      linear |    3    752.109      0.431     56.847    0.000   1           
        m = 1 |    2    701.097      0.414      5.834    0.055   3           
-       m = 2 |    4    695.263      0.413      0.000       --   2 3         
--------------------------------------------------------------------------------
-(*) P = sig. level of model with m = 2 based on F with 649
-    denominator dof.
+       m = 2 |    0    695.263      0.413      0.000       --   2 3         
+------------------------------------------------------------------------------
+Note: Test df is degrees of freedom, and P = P > F is sig. level for tests
+      comparing models vs. model with m = 2 based on deviance difference,
+      F(df, 649).
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  2,   651) = 1115.83
-       Model |  380.053695     2  190.026848           Prob > F      =  0.0000
-    Residual |  110.866138   651  .170301288           R-squared     =  0.7742
--------------+------------------------------           Adj R-squared =  0.7735
-       Total |  490.919833   653  .751791475           Root MSE      =  .41268
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(2, 651)       =   1115.83
+       Model |  380.053695         2  190.026848   Prob > F        =    0.0000
+    Residual |  110.866138       651  .170301288   R-squared       =    0.7742
+-------------+----------------------------------   Adj R-squared   =    0.7735
+       Total |  490.919833       653  .751791475   Root MSE        =    .41268
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
     height_1 |  -.0157149   .0065067    -2.42   0.016    -.0284916   -.0029382
     height_2 |   .0014036   .0002787     5.04   0.000     .0008563     .001951
@@ -396,21 +386,21 @@ Fractional polynomial comparisons:
 >   || connected yhat4 height, sort(height) ms(i) lc(stone) lp(l) ///
 >   ytitle(Fitted values) legend(order(2 3 4 5) position(11) ring(0))
 
-. graph export "figs/fig-02-06.eps", replace
-(file figs/fig-02-06.eps written in EPS format)
+. graph export "figs/fig-02-06.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-06.pdf saved as PDF format
 
 . 
 . regress fev c.smoke
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  1,   652) =   41.79
-       Model |   29.569683     1   29.569683           Prob > F      =  0.0000
-    Residual |   461.35015   652  .707592255           R-squared     =  0.0602
--------------+------------------------------           Adj R-squared =  0.0588
-       Total |  490.919833   653  .751791475           Root MSE      =  .84119
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(1, 652)       =     41.79
+       Model |   29.569683         1   29.569683   Prob > F        =    0.0000
+    Residual |   461.35015       652  .707592255   R-squared       =    0.0602
+-------------+----------------------------------   Adj R-squared   =    0.0588
+       Total |  490.919833       653  .751791475   Root MSE        =    .84119
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
        smoke |  -.7107189   .1099426    -6.46   0.000    -.9266033   -.4948346
        _cons |    3.98758   .2115313    18.85   0.000     3.572216    4.402945
@@ -421,17 +411,17 @@ Fractional polynomial comparisons:
 
 Two-sample t test with equal variances
 ------------------------------------------------------------------------------
-   Group |     Obs        Mean    Std. Err.   Std. Dev.   [95% Conf. Interval]
+   Group |     Obs        Mean    Std. err.   Std. dev.   [95% conf. interval]
 ---------+--------------------------------------------------------------------
  current |      65    3.276862    .0930244    .7499863    3.091024    3.462699
 non-curr |     589    2.566143    .0350451    .8505215    2.497314    2.634971
 ---------+--------------------------------------------------------------------
-combined |     654     2.63678    .0339047    .8670591    2.570204    2.703355
+Combined |     654     2.63678    .0339047    .8670591    2.570204    2.703355
 ---------+--------------------------------------------------------------------
     diff |            .7107189    .1099426                .4948346    .9266033
 ------------------------------------------------------------------------------
     diff = mean(current) - mean(non-curr)                         t =   6.4645
-Ho: diff = 0                                     degrees of freedom =      652
+H0: diff = 0                                     Degrees of freedom =      652
 
     Ha: diff < 0                 Ha: diff != 0                 Ha: diff > 0
  Pr(T < t) = 1.0000         Pr(|T| > |t|) = 0.0000          Pr(T > t) = 0.0000
@@ -442,9 +432,9 @@ Ho: diff = 0                                     degrees of freedom =      652
 . tabstat fev, by(ageQ4) stats(mean sd)
 
 Summary for variables: fev
-     by categories of: ageQ4 (4 quantiles of age)
+Group variable: ageQ4 (4 quantiles of age)
 
-   ageQ4 |      mean        sd
+   ageQ4 |      Mean        SD
 ---------+--------------------
        1 |  1.858228  .4200734
        2 |  2.551571  .5196139
@@ -478,15 +468,15 @@ Summary for variables: fev
 . 
 . regress fev age
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  1,   652) =  877.86
-       Model |  281.697674     1  281.697674           Prob > F      =  0.0000
-    Residual |  209.222159   652  .320892882           R-squared     =  0.5738
--------------+------------------------------           Adj R-squared =  0.5732
-       Total |  490.919833   653  .751791475           Root MSE      =  .56647
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(1, 652)       =    877.86
+       Model |  281.697674         1  281.697674   Prob > F        =    0.0000
+    Residual |  209.222159       652  .320892882   R-squared       =    0.5738
+-------------+----------------------------------   Adj R-squared   =    0.5732
+       Total |  490.919833       653  .751791475   Root MSE        =    .56647
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
          age |    .223869   .0075558    29.63   0.000     .2090323    .2387057
        _cons |   .4138361   .0782285     5.29   0.000     .2602259    .5674462
@@ -494,15 +484,15 @@ Summary for variables: fev
 
 . regress fev ageQ4
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  1,   652) =  805.35
-       Model |  271.287998     1  271.287998           Prob > F      =  0.0000
-    Residual |  219.631835   652  .336858643           R-squared     =  0.5526
--------------+------------------------------           Adj R-squared =  0.5519
-       Total |  490.919833   653  .751791475           Root MSE      =   .5804
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(1, 652)       =    805.35
+       Model |  271.287998         1  271.287998   Prob > F        =    0.0000
+    Residual |  219.631835       652  .336858643   R-squared       =    0.5526
+-------------+----------------------------------   Adj R-squared   =    0.5519
+       Total |  490.919833       653  .751791475   Root MSE        =     .5804
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
        ageQ4 |   .5867989   .0206775    28.38   0.000     .5461964    .6274014
        _cons |   1.314239   .0518358    25.35   0.000     1.212454    1.416025
@@ -510,34 +500,35 @@ Summary for variables: fev
 
 . anova fev ageQ4
 
-                           Number of obs =     654     R-squared     =  0.5562
-                           Root MSE      = .578972     Adj R-squared =  0.5541
+                         Number of obs =        654    R-squared     =  0.5562
+                         Root MSE      =    .578972    Adj R-squared =  0.5541
 
-                  Source |  Partial SS    df       MS           F     Prob > F
+                  Source | Partial SS         df         MS        F    Prob>F
               -----------+----------------------------------------------------
-                   Model |  273.034238     3  91.0114126     271.51     0.0000
+                   Model |  273.03424          3   91.011413    271.51  0.0000
                          |
-                   ageQ4 |  273.034238     3  91.0114126     271.51     0.0000
+                   ageQ4 |  273.03424          3   91.011413    271.51  0.0000
                          |
-                Residual |  217.885596   650  .335208609   
+                Residual |   217.8856        650   .33520861  
               -----------+----------------------------------------------------
-                   Total |  490.919833   653  .751791475   
+                   Total |  490.91983        653   .75179148  
 
 . 
 . gen high = 6
 
 . gen low = 0
 
-. graph twoway (rarea low high age if age <= 9, sort color(gs14)) (scatter fev 
-> age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(oran
-> ge) size(medlarge))) (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5
->  8 "non-current smoker", color(ebblue) size(medlarge))) (lowess fev age if sm
-> oke == 1, lc(orange) lp(l)) (lowess fev age if smoke == 2, lc(ebblue) lp(l)),
->  legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
+. graph twoway (rarea low high age if age <= 9, sort color(gs14)) ///
+>   (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medl
+> arge))) ///
+>   (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(med
+> large))) ///
+>   (lowess fev age if smoke == 1, lc(orange) lp(l)) ///
+>   (lowess fev age if smoke == 2, lc(ebblue) lp(l)), ///
+>   legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
 
-. graph export "figs/fig-02-07.eps", replace
-(note: file figs/fig-02-07.eps not found)
-(file figs/fig-02-07.eps written in EPS format)
+. graph export "figs/fig-02-07.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-07.pdf saved as PDF format
 
 . 
 . drop high low
@@ -545,15 +536,15 @@ Summary for variables: fev
 . 
 . regress fev age
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  1,   652) =  877.86
-       Model |  281.697674     1  281.697674           Prob > F      =  0.0000
-    Residual |  209.222159   652  .320892882           R-squared     =  0.5738
--------------+------------------------------           Adj R-squared =  0.5732
-       Total |  490.919833   653  .751791475           Root MSE      =  .56647
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(1, 652)       =    877.86
+       Model |  281.697674         1  281.697674   Prob > F        =    0.0000
+    Residual |  209.222159       652  .320892882   R-squared       =    0.5738
+-------------+----------------------------------   Adj R-squared   =    0.5732
+       Total |  490.919833       653  .751791475   Root MSE        =    .56647
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
          age |    .223869   .0075558    29.63   0.000     .2090323    .2387057
        _cons |   .4138361   .0782285     5.29   0.000     .2602259    .5674462
@@ -563,15 +554,15 @@ Summary for variables: fev
 
 . regress fev age smoke
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  2,   651) =  446.14
-       Model |  283.836178     2  141.918089           Prob > F      =  0.0000
-    Residual |  207.083655   651  .318100853           R-squared     =  0.5782
--------------+------------------------------           Adj R-squared =  0.5769
-       Total |  490.919833   653  .751791475           Root MSE      =    .564
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(2, 651)       =    446.14
+       Model |  283.836178         2  141.918089   Prob > F        =    0.0000
+    Residual |  207.083655       651  .318100853   R-squared       =    0.5782
+-------------+----------------------------------   Adj R-squared   =    0.5769
+       Total |  490.919833       653  .751791475   Root MSE        =      .564
 
 ------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+         fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
          age |    .232476   .0082227    28.27   0.000     .2163297    .2486222
        smoke |   .2089107   .0805727     2.59   0.010     .0506969    .3671246
@@ -595,77 +586,77 @@ Summary for variables: fev
 Akaike's information criterion and Bayesian information criterion
 
 -----------------------------------------------------------------------------
-       Model |    Obs    ll(null)   ll(model)     df          AIC         BIC
+       Model |          N   ll(null)  ll(model)      df        AIC        BIC
 -------------+---------------------------------------------------------------
-          m1 |    654   -834.1935   -555.3004      2     1114.601    1123.567
-          m2 |    654   -834.1935   -551.9409      3     1109.882    1123.331
+          m1 |        654  -834.1935  -555.3004       2   1114.601   1123.567
+          m2 |        654  -834.1935  -551.9409       3   1109.882   1123.331
 -----------------------------------------------------------------------------
-               Note:  N=Obs used in calculating BIC; see [R] BIC note
+Note: BIC uses N = number of observations. See [R] IC note.
 
 . estimates drop m*
 
 . 
 . regress fev age ib2.smoke c.age#ib2.smoke
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  3,   650) =  317.23
-       Model |  291.693042     3  97.2310139           Prob > F      =  0.0000
-    Residual |  199.226792   650  .306502756           R-squared     =  0.5942
--------------+------------------------------           Adj R-squared =  0.5923
-       Total |  490.919833   653  .751791475           Root MSE      =  .55363
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(3, 650)       =    317.23
+       Model |  291.693042         3  97.2310139   Prob > F        =    0.0000
+    Residual |  199.226792       650  .306502756   R-squared       =    0.5942
+-------------+----------------------------------   Adj R-squared   =    0.5923
+       Total |  490.919833       653  .751791475   Root MSE        =    .55363
 
-------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
--------------+----------------------------------------------------------------
-         age |   .2437043   .0083706    29.11   0.000     .2272677    .2601409
-             |
-       smoke |
-current s..  |   1.904894   .4249261     4.48   0.000       1.0705    2.739287
-             |
- smoke#c.age |
-current s..  |  -.1599594   .0315938    -5.06   0.000    -.2219977   -.0979211
-             |
-       _cons |   .2420561   .0830214     2.92   0.004     .0790335    .4050786
-------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+            fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+            age |   .2437043   .0083706    29.11   0.000     .2272677    .2601409
+                |
+          smoke |
+current smoker  |   1.904894   .4249261     4.48   0.000       1.0705    2.739287
+                |
+    smoke#c.age |
+current smoker  |  -.1599594   .0315938    -5.06   0.000    -.2219977   -.0979211
+                |
+          _cons |   .2420561   .0830214     2.92   0.004     .0790335    .4050786
+---------------------------------------------------------------------------------
 
 . 
-. graph twoway (lfitci fev age if smoke == 1, lc(orange) acolor(gs14) fcolor(gs
-> 14) lp(l)) (lfitci fev age if smoke == 2, lc(ebblue) acolor(gs14) fcolor(gs14
-> ) lp(l)) (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "curre
-> nt smoker", color(orange) size(medlarge))) (scatter fev age if smoke == 2, mc
-> (ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge)))
-> , legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
+. graph twoway (lfitci fev age if smoke == 1, lc(orange) acolor(gs14) fcolor(gs14) lp(l)) ///
+>   (lfitci fev age if smoke == 2, lc(ebblue) acolor(gs14) fcolor(gs14) lp(l)) ///
+>   (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medl
+> arge))) ///
+>   (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(med
+> large))), ///
+>   legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
 
-. graph export "figs/fig-02-08.eps", replace
-(note: file figs/fig-02-08.eps not found)
-(file figs/fig-02-08.eps written in EPS format)
+. graph export "figs/fig-02-08.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-08.pdf saved as PDF format
 
 . 
 . gen age2 = age^2
 
 . regress fev age age2 ib2.smoke c.age#ib2.smoke
 
-      Source |       SS       df       MS              Number of obs =     654
--------------+------------------------------           F(  4,   649) =  239.83
-       Model |  292.822522     4  73.2056304           Prob > F      =  0.0000
-    Residual |  198.097312   649  .305234687           R-squared     =  0.5965
--------------+------------------------------           Adj R-squared =  0.5940
-       Total |  490.919833   653  .751791475           Root MSE      =  .55248
+      Source |       SS           df       MS      Number of obs   =       654
+-------------+----------------------------------   F(4, 649)       =    239.83
+       Model |  292.822522         4  73.2056304   Prob > F        =    0.0000
+    Residual |  198.097312       649  .305234687   R-squared       =    0.5965
+-------------+----------------------------------   Adj R-squared   =    0.5940
+       Total |  490.919833       653  .751791475   Root MSE        =    .55248
 
-------------------------------------------------------------------------------
-         fev |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
--------------+----------------------------------------------------------------
-         age |   .3246539   .0429027     7.57   0.000     .2404091    .4088987
-        age2 |  -.0039975   .0020781    -1.92   0.055    -.0080782    .0000831
-             |
-       smoke |
-current s..  |   1.554903   .4614306     3.37   0.001      .648826     2.46098
-             |
- smoke#c.age |
-current s..  |  -.1314576   .0348364    -3.77   0.000    -.1998632   -.0630519
-             |
-       _cons |  -.1366758   .2136052    -0.64   0.522    -.5561166     .282765
-------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+            fev | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+            age |   .3246539   .0429027     7.57   0.000     .2404091    .4088987
+           age2 |  -.0039975   .0020781    -1.92   0.055    -.0080782    .0000831
+                |
+          smoke |
+current smoker  |   1.554903   .4614306     3.37   0.001      .648826     2.46098
+                |
+    smoke#c.age |
+current smoker  |  -.1314576   .0348364    -3.77   0.000    -.1998632   -.0630519
+                |
+          _cons |  -.1366758   .2136052    -0.64   0.522    -.5561166     .282765
+---------------------------------------------------------------------------------
 
 . 
 . quietly capture log close
