@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- opened on:   5 Dec 2026, 17:52:19
+ opened on:   5 Dec 2026, 21:00:22
 
 . 
 . * birthwt
@@ -69,7 +69,7 @@ variable lwt was int now float
 (12 real changes made)
 
 . 
-. * We cannot have span > 1 as in R, so let's use quadratic polynomial fit
+. * NOTE: We cannot have span > 1 as in R, so let's use quadratic polynomial fit
 . twoway (scatter bwt lwt if low == 0, mcolor(gs8) ms(oh)) (scatter bwt lwt if ///
 >   low == 1, mcolor(cranberry*0.6) ms(oh)) (lpoly bwt lwt, bwidth(30) ///
 >   degree(2) lpattern(solid) lwidth(medthick) lcolor(gs5)), by(race, cols(3) ///
@@ -107,9 +107,72 @@ file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
   +-------------------------------------------------------------------------------------------------------+
 
 . 
+. preserve
+
+.     xtile lwt3 = lwt, nq(3)
+
+.     centile lwt, centile(0 `=100/3' `=200/3' 100)
+
+                                                          Binom. interp.   
+    Variable |       Obs  Percentile    Centile        [95% conf. interval]
+-------------+-------------------------------------------------------------
+         lwt |       189          0          36              36          36*
+             |               33.333       51.75            49.5          54
+             |               66.667        59.4            58.5    62.12606
+             |                  100       112.5           112.5       112.5*
+
+* Lower (upper) confidence limit held at minimum (maximum) of sample
+
+.     label define lwt3_lbl 1 "[`:di %3.1f r(c_1)', `:di %3.1f r(c_2)')" ///
+>                           2 "[`:di %3.1f r(c_2)', `:di %3.1f r(c_3)')" ///
+>                           3 "[`:di %3.1f r(c_3)', `:di %4.1f r(c_4)']"
+
+.     label values lwt3 lwt3_lbl
+
+. 
+.     gen obs_total = _N
+
+.     collapse (sum) low (first) obs_total, by(race lwt3 smoke)
+
+.     gen pct = low / obs_total
+
+. 
+.     reshape wide low pct, i(race lwt3) j(smoke)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               18   ->   9           
+Number of variables                   6   ->   7           
+j variable (2 values)             smoke   ->   (dropped)
+xij variables:
+                                    low   ->   low0 low1
+                                    pct   ->   pct0 pct1
+-----------------------------------------------------------------------------
+
+. 
+.     twoway (rspike pct0 pct1 lwt3, horizontal lcolor(gs11) ///
+>       lwidth(medthick)) (scatter lwt3 pct0, mcolor("70 130 180") ///
+>       msize(medium) ms(O)) (scatter lwt3 pct1, mcolor("255 165 0") ///
+>       msize(medium) ms(O)), by(race, cols(3) note("") graphregion(color(white)) ///
+>       legend(position(3))) subtitle(, bcolor(none) lcolor(none)) ///
+>       legend(order(2 "non-smoker" 3 "smoker") cols(1) region(lcolor(none))) ///
+>       xtitle("Proportion weight < 2.5 kg") xlabel(0 `=2/100' `=4/100' ///
+>       `=6/100', format(%4.2f) grid glcolor(gs14) glpattern(solid)) ///
+>       xscale(range(0 `=7/100')) ytitle("Mother age") ylabel(1 2 3, ///
+>       valuelabel angle(0) noticks grid glcolor(gs14) glpattern(solid)) ///
+>       yscale(range(`=5/10' `=35/10') noline) plotregion(lcolor(none))
+
+. 
+.     graph export "figs/fig-03-02.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-03-02.pdf saved as PDF format
+
+. restore
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- closed on:   5 Dec 2026, 17:52:22
+ closed on:   5 Dec 2026, 21:00:23
 -----------------------------------------------------------------------------------------------------------
