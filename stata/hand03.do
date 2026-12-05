@@ -18,15 +18,19 @@ label values smoke smoke_lbl
 
 replace ftv = 2 if ftv > 2 & !missing(ftv)
 
-twoway (scatter bwt lwt if low == 0, mcolor(gs8)) (scatter bwt lwt if low == ///
-  1, mcolor(cranberry*0.6)) (lowess bwt lwt, bwidth(0.8) lcolor(gs5)), ///
-  by(race, cols(3) legend(off) note("")) xtitle("Mother weight (kg)") ///
-  ytitle("Baby weight (g)")
+* We cannot have span > 1 as in R, so let's use quadratic polynomial fit
+twoway (scatter bwt lwt if low == 0, mcolor(gs8) ms(oh)) (scatter bwt lwt if ///
+  low == 1, mcolor(cranberry*0.6) ms(oh)) (lpoly bwt lwt, bwidth(30) ///
+  degree(2) lpattern(solid) lwidth(medthick) lcolor(gs5)), by(race, cols(3) ///
+  legend(off) note("")) xtitle("Mother weight (kg)") ytitle("Baby weight (g)")
 graph export "figs/fig-03-01.pdf", replace
 
-table1, by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ///
-  ui bin \ ftv cat)
+table1, by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat ///
+  \ ht bin \ ui bin \ ftv cat)
 
 log close
+
+
+
 
 

@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- opened on:   5 Dec 2026, 17:12:26
+ opened on:   5 Dec 2026, 17:52:19
 
 . 
 . * birthwt
@@ -69,17 +69,18 @@ variable lwt was int now float
 (12 real changes made)
 
 . 
-. twoway (scatter bwt lwt if low == 0, mcolor(gs8)) (scatter bwt lwt if low == ///
->   1, mcolor(cranberry*0.6)) (lowess bwt lwt, bwidth(0.8) lcolor(gs5)), ///
->   by(race, cols(3) legend(off) note("")) xtitle("Mother weight (kg)") ///
->   ytitle("Baby weight (g)")
+. * We cannot have span > 1 as in R, so let's use quadratic polynomial fit
+. twoway (scatter bwt lwt if low == 0, mcolor(gs8) ms(oh)) (scatter bwt lwt if ///
+>   low == 1, mcolor(cranberry*0.6) ms(oh)) (lpoly bwt lwt, bwidth(30) ///
+>   degree(2) lpattern(solid) lwidth(medthick) lcolor(gs5)), by(race, cols(3) ///
+>   legend(off) note("")) xtitle("Mother weight (kg)") ytitle("Baby weight (g)")
 
 . graph export "figs/fig-03-01.pdf", replace
 file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
 
 . 
-. table1, by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ///
->   ui bin \ ftv cat)
+. table1, by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat ///
+>   \ ht bin \ ui bin \ ftv cat)
   +-------------------------------------------------------------------------------------------------------+
   | Factor                                               Level        low = 0       low = 1       p-value |
   |-------------------------------------------------------------------------------------------------------|
@@ -110,5 +111,5 @@ file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- closed on:   5 Dec 2026, 17:12:27
+ closed on:   5 Dec 2026, 17:52:22
 -----------------------------------------------------------------------------------------------------------
