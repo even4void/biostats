@@ -3,15 +3,15 @@ set more off
 set scheme plotplain
 log using hand01, replace
 
-// genotype data
+* genotype data
 use ../data/polymorphism, clear
 
 describe
 
 tabulate genotype, summarize(age)
 
-graph twoway histogram age, by(genotype, col(3) legend(off)) ///
-  freq bfcolor(gs3) blcolor(none)
+graph twoway histogram age, by(genotype, col(3) legend(off)) freq ///
+  bfcolor(gs3) blcolor(none)
 graph export "figs/fig-01-01.pdf", replace
 
 oneway age genotype, bonferroni
@@ -22,7 +22,7 @@ graph export "figs/fig-01-02.pdf", replace
 
 regress age i.genotype
 
-// weight data
+* weight data
 import delimited ../data/weight.dat, delimiter(space, collapse) ///
   varnames(nonames) clear
 
@@ -71,7 +71,7 @@ graph export "figs/fig-01-05.pdf", replace
 
 pwmean weight, over(type level) pveffects mcompare(tukey)
 
-// ToothGrowth data
+* ToothGrowth data
 use ../data/toothgrowth, clear
 
 summarize
@@ -80,14 +80,13 @@ egen dosec = group(dose), label
 quietly anova len dosec#supp
 quietly margins dosec#supp
 
-marginsplot, noci recast(line) ///
-  plot1opts(lcolor(ebblue)) plot2opts(lcolor(orange)) ///
-  addplot((scatter len dosec if supp == 1, ms(oh) mcolor(ebblue) ///
-  jitter(5) text(20 1.25 "OJ", color(ebblue) size(medlarge))) ///
-  (scatter len dosec if supp == 2, ms(oh) mcolor(orange) ///
-  jitter(5) text(10 1.75 "VC", color(orange) size(medlarge)))) ///
-  ytitle(Length (oc. unit)) xtitle(Dose (mg/day)) xscale(range(0.75 3.25)) ///
-  title("") legend(off)
+marginsplot, noci recast(line) plot1opts(lcolor(ebblue)) ///
+  plot2opts(lcolor(orange)) addplot((scatter len dosec if supp == 1, ms(oh) ///
+  mcolor(ebblue) jitter(5) text(20 1.25 "OJ", color(ebblue) size(medlarge))) ///
+  (scatter len dosec if supp == 2, ms(oh) mcolor(orange) jitter(5) text(10 ///
+  1.75 "VC", color(orange) size(medlarge)))) ytitle(Length (oc. unit)) ///
+  xtitle(Dose (mg/day)) xscale(range(0.75 3.25)) title("") legend(off)
 graph export "figs/fig-01-06.pdf", replace
 
 quietly capture log close
+
