@@ -2,7 +2,7 @@
 
 ** Overview
 
-This repository holds code for reproducing [[https://even4void.github.io/rstats-biostats/][Méthodes biostatistiques]] in various languages. Not all code will match exactly original R code. Currently, target languages are Stata, Python, Mathematica, LispStat (the original LispStat written by Luke Tierney) and Racket. Planned DSL and general purpose languages include Clojure, Chicken scheme, Julia, and Common Lisp.
+This repository holds code for reproducing [[https://even4void.github.io/rstats-biostats/][Méthodes biostatistiques]] in various languages. Not all code will match exactly original R code. Currently, target languages are Stata, Python, Mathematica, LispStat (the original LispStat written by Luke Tierney) and Racket. Planned DSL and general purpose languages include Clojure and Common Lisp.
 
 ** What's in the box
 
@@ -20,12 +20,13 @@ Versions:
 
 ** Work in progress
 
-Estimated progress: 10%.
+Estimated progress: 15%.
 
 Be aware this is wip and highly subjected to =git push -f=.
 
 ** Changelog
 
+- 2026-12-05 chl - Add more Stata code
 - 2025-08-27 chl - Add Mathematica code
 - 2023-11-22 chl - Add some CL code
 - 2023-03-17 chl - Add some Newlisp code (not pushed)
