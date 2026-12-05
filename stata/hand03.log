@@ -1,0 +1,114 @@
+-----------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/chl/cwd/biostats/stata/hand03.log
+  log type:  text
+ opened on:   5 Dec 2026, 17:12:26
+
+. 
+. * birthwt
+. webuse lbw, clear
+(Hosmer & Lemeshow data)
+
+. describe
+
+Contains data from https://www.stata-press.com/data/r19/lbw.dta
+ Observations:           189                  Hosmer & Lemeshow data
+    Variables:            11                  15 Jan 2024 05:01
+-----------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-----------------------------------------------------------------------------------------------------------
+id              int     %8.0g                 Identification code
+low             byte    %8.0g                 Birthweight<2500g
+age             byte    %8.0g                 Age of mother
+lwt             int     %8.0g                 Weight at last menstrual period
+race            byte    %8.0g      race       Race
+smoke           byte    %9.0g      smoke      Smoked during pregnancy
+ptl             byte    %8.0g                 Premature labor history (count)
+ht              byte    %8.0g                 Has history of hypertension
+ui              byte    %8.0g                 Presence, uterine irritability
+ftv             byte    %8.0g                 Number of visits to physician during 1st trimester
+bwt             int     %8.0g                 Birthweight (grams)
+-----------------------------------------------------------------------------------------------------------
+Sorted by: 
+
+. codebook, compact
+
+Variable   Obs Unique      Mean  Min   Max  Label
+-----------------------------------------------------------------------------------------------------------
+id         189    189  121.0794    4   226  Identification code
+low        189      2  .3121693    0     1  Birthweight<2500g
+age        189     24   23.2381   14    45  Age of mother
+lwt        189     76  129.8201   80   250  Weight at last menstrual period
+race       189      3  1.846561    1     3  Race
+smoke      189      2  .3915344    0     1  Smoked during pregnancy
+ptl        189      4  .1957672    0     3  Premature labor history (count)
+ht         189      2  .0634921    0     1  Has history of hypertension
+ui         189      2  .1481481    0     1  Presence, uterine irritability
+ftv        189      6  .7936508    0     6  Number of visits to physician during 1st trimester
+bwt        189    133  2944.286  709  4990  Birthweight (grams)
+-----------------------------------------------------------------------------------------------------------
+
+. 
+. replace lwt = lwt * 0.45
+variable lwt was int now float
+(189 real changes made)
+
+. 
+. label define race_lbl 1 "white" 2 "black" 3 "other"
+
+. label values race race_lbl
+
+. 
+. label define smoke_lbl 0 "non-smoker" 1 "smoker"
+
+. label values smoke smoke_lbl
+
+. 
+. replace ftv = 2 if ftv > 2 & !missing(ftv)
+(12 real changes made)
+
+. 
+. twoway (scatter bwt lwt if low == 0, mcolor(gs8)) (scatter bwt lwt if low == ///
+>   1, mcolor(cranberry*0.6)) (lowess bwt lwt, bwidth(0.8) lcolor(gs5)), ///
+>   by(race, cols(3) legend(off) note("")) xtitle("Mother weight (kg)") ///
+>   ytitle("Baby weight (g)")
+
+. graph export "figs/fig-03-01.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
+
+. 
+. table1, by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ///
+>   ui bin \ ftv cat)
+  +-------------------------------------------------------------------------------------------------------+
+  | Factor                                               Level        low = 0       low = 1       p-value |
+  |-------------------------------------------------------------------------------------------------------|
+  | N                                                                 130           59                    |
+  |-------------------------------------------------------------------------------------------------------|
+  | Age of mother, mean (SD)                                          23.7 (5.6)    22.3 (4.5)       0.10 |
+  |-------------------------------------------------------------------------------------------------------|
+  | Weight at last menstrual period, mean (SD)                        60.0 (14.3)   55.0 (11.9)     0.020 |
+  |-------------------------------------------------------------------------------------------------------|
+  | Race                                                 white        73 (56.2%)    23 (39.0%)      0.082 |
+  |                                                      black        15 (11.5%)    11 (18.6%)            |
+  |                                                      other        42 (32.3%)    25 (42.4%)            |
+  |-------------------------------------------------------------------------------------------------------|
+  | Smoked during pregnancy                              non-smoker   86 (66.2%)    29 (49.2%)      0.026 |
+  |                                                      smoker       44 (33.8%)    30 (50.8%)            |
+  |-------------------------------------------------------------------------------------------------------|
+  | Has history of hypertension                                       5 (3.8%)      7 (11.9%)       0.036 |
+  |-------------------------------------------------------------------------------------------------------|
+  | Presence, uterine irritability                                    14 (10.8%)    14 (23.7%)      0.020 |
+  |-------------------------------------------------------------------------------------------------------|
+  | Number of visits to physician during 1st trimester   0            64 (49.2%)    36 (61.0%)       0.28 |
+  |                                                      1            36 (27.7%)    11 (18.6%)            |
+  |                                                      2            30 (23.1%)    12 (20.3%)            |
+  +-------------------------------------------------------------------------------------------------------+
+
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/chl/cwd/biostats/stata/hand03.log
+  log type:  text
+ closed on:   5 Dec 2026, 17:12:27
+-----------------------------------------------------------------------------------------------------------
