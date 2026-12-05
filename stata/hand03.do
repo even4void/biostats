@@ -57,6 +57,11 @@ preserve
     graph export "figs/fig-03-02.pdf", replace
 restore
 
+logit low lwt i.race i.smoke i.ui
+estimates store m_logit
+
+lincom 1.smoke, or
+
 log close
 
 

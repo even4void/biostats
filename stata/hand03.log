@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- opened on:   5 Dec 2026, 21:00:22
+ opened on:   5 Dec 2026, 21:10:32
 
 . 
 . * birthwt
@@ -170,9 +170,51 @@ file /Users/chl/cwd/biostats/stata/figs/fig-03-02.pdf saved as PDF format
 . restore
 
 . 
+. logit low lwt i.race i.smoke i.ui
+
+Iteration 0:  Log likelihood =   -117.336  
+Iteration 1:  Log likelihood =  -106.2426  
+Iteration 2:  Log likelihood = -105.96551  
+Iteration 3:  Log likelihood = -105.96529  
+Iteration 4:  Log likelihood = -105.96529  
+
+Logistic regression                                     Number of obs =    189
+                                                        LR chi2(5)    =  22.74
+                                                        Prob > chi2   = 0.0004
+Log likelihood = -105.96529                             Pseudo R2     = 0.0969
+
+------------------------------------------------------------------------------
+         low | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         lwt |  -.0265643   .0140793    -1.89   0.059    -.0541593    .0010306
+             |
+        race |
+      black  |   1.309936   .5096596     2.57   0.010     .3110214     2.30885
+      other  |   .9561105   .4172589     2.29   0.022      .138298    1.773923
+             |
+       smoke |
+     smoker  |   1.029195    .381993     2.69   0.007      .280502    1.777887
+        1.ui |   .7785572   .4391435     1.77   0.076    -.0821481    1.639263
+       _cons |  -.3897567   .8977654    -0.43   0.664    -2.149344    1.369831
+------------------------------------------------------------------------------
+
+. estimates store m_logit
+
+. 
+. lincom 1.smoke, or
+
+ ( 1)  [low]1.smoke = 0
+
+------------------------------------------------------------------------------
+         low | Odds ratio   Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |   2.798811   1.069126     2.69   0.007     1.323794    5.917341
+------------------------------------------------------------------------------
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- closed on:   5 Dec 2026, 21:00:23
+ closed on:   5 Dec 2026, 21:10:34
 -----------------------------------------------------------------------------------------------------------
