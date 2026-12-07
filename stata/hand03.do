@@ -27,8 +27,8 @@ twoway (scatter bwt lwt if low == 0, mcolor(gs8) ms(oh)) ///
 
 graph export "figs/fig-03-01.pdf", replace
 
-table1, by(low) ///
-  vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
+table1, ///
+  by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
 
 preserve
     xtile lwt3 = lwt, nq(3)
@@ -76,8 +76,8 @@ local y1 = M[1, `offset' * 3 + 1]
 local y2 = M[1, `offset' * 3 + 2]
 local y3 = M[1, `offset' * 3 + 3]
 
-marginsplot, noci recast(line) legend(off) ///
-  plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
+marginsplot, ///
+  noci recast(line) legend(off) plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
   plot2opts(lcolor("143 209 117") lpattern(solid) lwidth(medthick)) ///
   plot3opts(lcolor("63 45 84") lpattern(solid) lwidth(medthick)) ///
   text(`y1' `clab' "white", place(s) color("209 137 117")) ///
@@ -96,7 +96,8 @@ local pval : display %5.3f r(p)
 
 margins smoke, at(lwt=(42.5(2.5)85) race=1 ui=1) predict(xb)
 
-marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
+marginsplot, ///
+  recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
   plot2opts(lcolor("218 165 32") lwidth(medthick)) ci1opts(fcolor(gs10%40) lwidth(none)) ///
   ci2opts(fcolor(gs10%40) lwidth(none)) ///
   ylabel(-4(2)2, grid glcolor(gs14) glwidth(thin) angle(0) noticks) ///
@@ -105,7 +106,8 @@ marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthic
   xmtick(45(10)85, grid glcolor(gs15) glwidth(vthin) noticks) xscale(noline) yscale(noline) ///
   xtitle("lwt") ytitle("log odds") title("") ///
   legend(order(3 "non-smoker" 4 "smoker") title("smoke", size(medsmall) pos(11)) position(3) ///
-  cols(1) region(lcolor(none))) ///
+    cols(1) ///
+    region(lcolor(none))) ///
   text(-3.4 65 "{&chi}{sup:2}{sub:1} = `chi2'  P = `pval'", size(medsmall)) ///
   graphregion(color(white)) plotregion(color(white))
 
@@ -146,18 +148,36 @@ local max = r(max)
 
 twoway (scatter prop bp, mcolor(black)) ///
   (function y = invlogit(_b[_cons] + _b[bp]*x), ///
-  range(`min' `max') n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), legend(off) ///
-  xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
+    range(`min' `max') n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
+  legend(off) xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
   caption("Observed vs. fitted proportions")
 
 graph export "figs/fig-03-05.pdf", replace
 
+* schoolinf
+import delimited ../data/schoolinf.csv, clear
+describe
+
+twoway (lpolyci count days if days <= 120, ///
+    degree(1) bwidth(15) n(100) fcolor(gs13) lwidth(none) clcolor(cranberry*0.6) ///
+    clwidth(medthick)) (scatter count days if days <= 120, mcolor(black) ms(oh)), ///
+  xscale(range(0 120)) xlabel(0(30)120) legend(off) xtitle("No. days") ///
+  ytitle("No. students diagnosed")
+
+graph export "figs/fig-03-06.pdf", replace
+
+poisson count days
+
+glm count days, family(poisson) link(log) scale(x2)
+
+twoway (scatter count days if days <= 120, mcolor(black)) ///
+       (function y = exp(_b[_cons] + _b[days]*x), range(0 120) n(300) ///
+        lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
+       xscale(range(0 120)) xlabel(0(30)120) ///
+       legend(off) ///
+       xtitle("No. days") ytitle("No. students diagnosed")
+
+graph export "figs/fig-03-07.pdf", replace
+
 log close
-
-
-
-
-
-
-
 

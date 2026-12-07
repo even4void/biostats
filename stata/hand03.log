@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- opened on:   7 Dec 2026, 14:55:44
+ opened on:   7 Dec 2026, 15:28:03
 
 . 
 . * birthwt
@@ -82,8 +82,8 @@ variable lwt was int now float
 file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
 
 . 
-. table1, by(low) ///
->   vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
+. table1, ///
+>   by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
   +-------------------------------------------------------------------------------------------------------+
   | Factor                                               Level        low = 0       low = 1       p-value |
   |-------------------------------------------------------------------------------------------------------|
@@ -717,8 +717,8 @@ Expression: Pr(low), predict()
 . local y3 = M[1, `offset' * 3 + 3]
 
 . 
-. marginsplot, noci recast(line) legend(off) ///
->   plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
+. marginsplot, ///
+>   noci recast(line) legend(off) plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
 >   plot2opts(lcolor("143 209 117") lpattern(solid) lwidth(medthick)) ///
 >   plot3opts(lcolor("63 45 84") lpattern(solid) lwidth(medthick)) ///
 >   text(`y1' `clab' "white", place(s) color("209 137 117")) ///
@@ -863,7 +863,8 @@ Expression: Linear prediction (log odds), predict(xb)
 --------------------------------------------------------------------------------
 
 . 
-. marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
+. marginsplot, ///
+>   recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
 >   plot2opts(lcolor("218 165 32") lwidth(medthick)) ci1opts(fcolor(gs10%40) lwidth(none)) ///
 >   ci2opts(fcolor(gs10%40) lwidth(none)) ///
 >   ylabel(-4(2)2, grid glcolor(gs14) glwidth(thin) angle(0) noticks) ///
@@ -872,7 +873,8 @@ Expression: Linear prediction (log odds), predict(xb)
 >   xmtick(45(10)85, grid glcolor(gs15) glwidth(vthin) noticks) xscale(noline) yscale(noline) ///
 >   xtitle("lwt") ytitle("log odds") title("") ///
 >   legend(order(3 "non-smoker" 4 "smoker") title("smoke", size(medsmall) pos(11)) position(3) ///
->   cols(1) region(lcolor(none))) ///
+>     cols(1) ///
+>     region(lcolor(none))) ///
 >   text(-3.4 65 "{&chi}{sup:2}{sub:1} = `chi2'  P = `pval'", size(medsmall)) ///
 >   graphregion(color(white)) plotregion(color(white))
 
@@ -975,8 +977,8 @@ Log likelihood = -322.35901                             Pseudo R2     = 0.0361
 . 
 . twoway (scatter prop bp, mcolor(black)) ///
 >   (function y = invlogit(_b[_cons] + _b[bp]*x), ///
->   range(`min' `max') n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), legend(off) ///
->   xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
+>     range(`min' `max') n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
+>   legend(off) xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
 >   caption("Observed vs. fitted proportions")
 
 . 
@@ -984,9 +986,100 @@ Log likelihood = -322.35901                             Pseudo R2     = 0.0361
 file /Users/chl/cwd/biostats/stata/figs/fig-03-05.pdf saved as PDF format
 
 . 
+. * schoolinf
+. import delimited ../data/schoolinf.csv, clear
+(2 vars, 109 obs)
+
+. describe
+
+Contains data
+ Observations:           109                  
+    Variables:             2                  
+-----------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-----------------------------------------------------------------------------------------------------------
+days            int     %8.0g                 
+count           byte    %8.0g                 
+-----------------------------------------------------------------------------------------------------------
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. 
+. twoway (lpolyci count days if days <= 120, ///
+>     degree(1) bwidth(15) n(100) fcolor(gs13) lwidth(none) clcolor(cranberry*0.6) ///
+>     clwidth(medthick)) (scatter count days if days <= 120, mcolor(black) ms(oh)), ///
+>   xscale(range(0 120)) xlabel(0(30)120) legend(off) xtitle("No. days") ///
+>   ytitle("No. students diagnosed")
+
+. 
+. graph export "figs/fig-03-06.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-03-06.pdf saved as PDF format
+
+. 
+. poisson count days
+
+Iteration 0:  Log likelihood = -194.55426  
+Iteration 1:  Log likelihood =  -194.5541  
+Iteration 2:  Log likelihood =  -194.5541  
+
+Poisson regression                                      Number of obs =    109
+                                                        LR chi2(1)    = 114.18
+                                                        Prob > chi2   = 0.0000
+Log likelihood = -194.5541                              Pseudo R2     = 0.2269
+
+------------------------------------------------------------------------------
+       count | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        days |  -.0174632   .0017267   -10.11   0.000    -.0208475   -.0140789
+       _cons |   1.990235   .0839352    23.71   0.000     1.825725    2.154745
+------------------------------------------------------------------------------
+
+. 
+. glm count days, family(poisson) link(log) scale(x2)
+
+Iteration 0:  Log likelihood = -195.47348  
+Iteration 1:  Log likelihood = -194.55524  
+Iteration 2:  Log likelihood =  -194.5541  
+Iteration 3:  Log likelihood =  -194.5541  
+
+Generalized linear models                         Number of obs   =        109
+Optimization     : ML                             Residual df     =        107
+                                                  Scale parameter =          1
+Deviance         =  101.1740439                   (1/df) Deviance =   .9455518
+Pearson          =  84.95201221                   (1/df) Pearson  =    .793944
+
+Variance function: V(u) = u                       [Poisson]
+Link function    : g(u) = ln(u)                   [Log]
+
+                                                  AIC             =   3.606497
+Log likelihood   = -194.5540979                   BIC             =  -400.8002
+
+------------------------------------------------------------------------------
+             |                 OIM
+       count | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        days |  -.0174632   .0015386   -11.35   0.000    -.0204787   -.0144477
+       _cons |   1.990235   .0747892    26.61   0.000     1.843651    2.136819
+------------------------------------------------------------------------------
+(Standard errors scaled using square root of Pearson X2-based dispersion.)
+
+. 
+. twoway (scatter count days if days <= 120, mcolor(black)) ///
+>        (function y = exp(_b[_cons] + _b[days]*x), range(0 120) n(300) ///
+>         lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
+>        xscale(range(0 120)) xlabel(0(30)120) ///
+>        legend(off) ///
+>        xtitle("No. days") ytitle("No. students diagnosed")
+
+. 
+. graph export "figs/fig-03-07.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-03-07.pdf saved as PDF format
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- closed on:   7 Dec 2026, 14:55:47
+ closed on:   7 Dec 2026, 15:28:06
 -----------------------------------------------------------------------------------------------------------
