@@ -61,43 +61,30 @@ estimates store m
 
 lincom 1.smoke, or
 
-preserve
-    summarize lwt, meanonly
-    local lwt_min = floor(r(min))
-    local lwt_max = ceil(r(max))
-    local lwt_val = `lwt_max' - `lwt_min' + 1
+summarize lwt, meanonly
+local wmin = floor(r(min))
+local wmax = ceil(r(max))
+local clab = round(`wmin' + 0.25 * (`wmax' - `wmin'))
 
-    levelsof race, local(races)
-    local n_races : word count `races'
-    local n_eff = `n_races' * `lwt_val'
+margins race, at(lwt=(`wmin'(1)`wmax') smoke=1 ui=1)
 
-    clear
-    set obs `n_eff'
-    egen race = seq(), from(1) to(`n_races')
-    bysort race: gen lwt = (`lwt_min' - 1) + _n
-    gen smoke = 1
-    gen ui = 1
+matrix M = r(table)
+local offset = `clab' - `wmin'
+local y1 = M[1, `offset' * 3 + 1]
+local y2 = M[1, `offset' * 3 + 2]
+local y3 = M[1, `offset' * 3 + 3]
 
-    estimates restore m
-    predict yhat, pr
+marginsplot, noci recast(line) legend(off) ///
+  plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
+  plot2opts(lcolor("143 209 117") lpattern(solid) lwidth(medthick)) ///
+  plot3opts(lcolor("63 45 84") lpattern(solid) lwidth(medthick)) ///
+  text(`y1' `clab' "white", place(s) color("209 137 117")) ///
+  text(`y2' `clab' "black", place(s) color("143 209 117")) ///
+  text(`y3' `clab' "other", place(s) color("63 45 84")) title("") xtitle("Mother weight (kg)") ///
+  ytitle("Pr(low = 1)") caption("Predicted response curves")
 
-    local labs = round(`lwt_min' + 0.25 * (`lwt_max' - `lwt_min'))
-    gen str10 clab = ""
-    replace clab = "white" if race == 1 & lwt == `labs'
-    replace clab = "black" if race == 2 & lwt == `labs'
-    replace clab = "other" if race == 3 & lwt == `labs'
-
-    twoway (line yhat lwt if race == 1, lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
-      (line yhat lwt if race == 2, lcolor("143 209 117") lpattern(solid) lwidth(medthick)) ///
-      (line yhat lwt if race == 3, lcolor("63 45 84") lpattern(solid) lwidth(medthick)) ///
-      (scatter yhat lwt if race == 1 & lwt == `labs', ///
-      msymbol(none) mlabel(clab) mlabpos(6) mlabcolor("209 137 117")) ///
-      (scatter yhat lwt if race == 2 & lwt == `labs', ///
-      msymbol(none) mlabel(clab) mlabpos(6) mlabcolor("143 209 117")) ///
-      (scatter yhat lwt if race == 3 & lwt == `labs', ///
-      msymbol(none) mlabel(clab) mlabpos(6) mlabcolor("63 45 84")), legend(off) ///
-      xtitle("Mother weight (kg)") ytitle("Pr(low = 1)") caption("Predicted response curves")
-    graph export "figs/fig-03-03.pdf", replace
-restore
+graph export "figs/fig-03-03.pdf", replace
 
 log close
+
+
