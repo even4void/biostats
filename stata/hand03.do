@@ -23,6 +23,7 @@ twoway (scatter bwt lwt if low == 0, mcolor(gs8) ms(oh)) ///
   (scatter bwt lwt if low == 1, mcolor(cranberry*0.6) ms(oh)) ///
   (lpoly bwt lwt, bwidth(30) degree(2) lpattern(solid) lwidth(medthick) lcolor(gs5)), ///
   by(race, cols(3) legend(off) note("")) xtitle("Mother weight (kg)") ytitle("Baby weight (g)")
+
 graph export "figs/fig-03-01.pdf", replace
 
 table1, by(low) ///
@@ -85,6 +86,31 @@ marginsplot, noci recast(line) legend(off) ///
 
 graph export "figs/fig-03-03.pdf", replace
 
+* Joint Wald tests (based on previous estimates m)
+testparm lwt i.race i.smoke i.ui
+
+test lwt
+local chi2 : display %3.1f r(chi2)
+local pval : display %5.3f r(p)
+
+margins smoke, at(lwt=(42.5(2.5)85) race=1 ui=1) predict(xb)
+
+marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
+  plot2opts(lcolor("218 165 32") lwidth(medthick)) ci1opts(fcolor(gs10%40) lwidth(none)) ///
+  ci2opts(fcolor(gs10%40) lwidth(none)) ///
+  ylabel(-4(2)2, grid glcolor(gs14) glwidth(thin) angle(0) noticks) ///
+  ymtick(-3(2)1, grid glcolor(gs15) glwidth(vthin) noticks) ///
+  xlabel(50(10)80, grid glcolor(gs14) glwidth(thin) noticks) ///
+  xmtick(45(10)85, grid glcolor(gs15) glwidth(vthin) noticks) xscale(noline) yscale(noline) ///
+  xtitle("lwt") ytitle("log odds") title("") ///
+  legend(order(3 "non-smoker" 4 "smoker") title("smoke", size(medsmall) pos(11)) position(3) ///
+  cols(1) region(lcolor(none))) ///
+  text(-3.4 65 "{&chi}{sup:2}{sub:1} = `chi2'  P = `pval'", size(medsmall)) ///
+  graphregion(color(white)) plotregion(color(white))
+
+graph export "figs/fig-03-04.pdf", replace
+
 log close
+
 
 
