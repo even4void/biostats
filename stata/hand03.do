@@ -5,6 +5,7 @@ log using hand03, replace
 
 * birthwt
 webuse lbw, clear
+label drop _all
 describe
 codebook, compact
 
@@ -139,18 +140,21 @@ collapse (sum) hdis total, by(bp)
 gen prop = hdis / total
 
 blogit hdis total bp
-predict ys, n
-gen yhat = ys / total
-list bp hdis total prop yhat
+summarize bp, meanonly
+local min = r(min)
+local max = r(max)
 
 twoway (scatter prop bp, mcolor(black)) ///
-  (line yhat bp, sort lcolor(cranberry*0.6) lwidth(medthick)), legend(off) ///
+  (function y = invlogit(_b[_cons] + _b[bp]*x), ///
+  range(`min' `max') n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), legend(off) ///
   xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
   caption("Observed vs. fitted proportions")
 
 graph export "figs/fig-03-05.pdf", replace
 
 log close
+
+
 
 
 

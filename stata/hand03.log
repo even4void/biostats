@@ -2,12 +2,14 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- opened on:   7 Dec 2026, 12:16:19
+ opened on:   7 Dec 2026, 14:55:44
 
 . 
 . * birthwt
 . webuse lbw, clear
 (Hosmer & Lemeshow data)
+
+. label drop _all
 
 . describe
 
@@ -55,14 +57,14 @@ variable lwt was int now float
 (189 real changes made)
 
 . 
-. label define race_lbl 1 "white" 2 "black" 3 "other"
+. label define race 1 "white" 2 "black" 3 "other"
 
-. label values race race_lbl
+. label values race race
 
 . 
-. label define smoke_lbl 0 "non-smoker" 1 "smoker"
+. label define smoke 0 "non-smoker" 1 "smoker"
 
-. label values smoke smoke_lbl
+. label values smoke smoke
 
 . 
 . replace ftv = 2 if ftv > 2 & !missing(ftv)
@@ -124,10 +126,10 @@ file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
 
 * Lower (upper) confidence limit held at minimum (maximum) of sample
 
-.     label define lwt3_lbl 1 "[`:di %3.1f r(c_1)', `:di %3.1f r(c_2)')" 2 ///
+.     label define lwt3 1 "[`:di %3.1f r(c_1)', `:di %3.1f r(c_2)')" 2 ///
 >       "[`:di %3.1f r(c_2)', `:di %3.1f r(c_3)')" 3 "[`:di %3.1f r(c_3)', `:di %4.1f r(c_4)']"
 
-.     label values lwt3 lwt3_lbl
+.     label values lwt3 lwt3
 
 . 
 .     gen obs_total = _N
@@ -743,14 +745,6 @@ file /Users/chl/cwd/biostats/stata/figs/fig-03-03.pdf saved as PDF format
            chi2(  5) =   18.81
          Prob > chi2 =    0.0021
 
-. testparm i.race
-
- ( 1)  [low]2.race = 0
- ( 2)  [low]3.race = 0
-
-           chi2(  2) =    8.68
-         Prob > chi2 =    0.0131
-
 . 
 . test lwt
 
@@ -889,9 +883,110 @@ Variables that uniquely identify margins: lwt smoke
 file /Users/chl/cwd/biostats/stata/figs/fig-03-04.pdf saved as PDF format
 
 . 
+. * hdis
+. import delimited ../data/hdis.csv, clear
+(4 vars, 56 obs)
+
+. 
+. label define bpress 1 "<117" 2 "117-126" 3 "127-136" 4 "137-146" 5 "147-156" 6 "157-166" 7 ///
+>   "167-186" 8 ">186"
+
+. label define chol 1 "<200" 2 "200-209" 3 "210-219" 4 "220-244" 5 "245-259" 6 "260-284" 7 ">284"
+
+. 
+. encode bpress, gen(bpress_) label(bpress)
+
+. encode chol, gen(chol_) label(chol)
+
+. drop bpress chol
+
+. rename bpress_ bpress
+
+. rename chol_ chol
+
+. 
+. gen prop = hdis / total
+
+. tabdisp bpress chol, cellvar(prop) format(%9.2f)
+
+-------------------------------------------------------------------------
+          |                             chol                             
+   bpress |    <200  200-209  210-219  220-244  245-259  260-284     >284
+----------+--------------------------------------------------------------
+     <117 |    0.04     0.00     0.00     0.00     0.00     0.05     0.00
+  117-126 |    0.00     0.07     0.04     0.12     0.00     0.23     0.05
+  127-136 |    0.03     0.00     0.10     0.02     0.00     0.08     0.14
+  137-146 |    0.02     0.00     0.00     0.07     0.13     0.06     0.17
+  147-156 |    0.05     0.00     0.00     0.10     0.11     0.25     0.06
+  157-166 |    0.08     0.00     0.00     0.07     0.00     0.15     0.33
+  167-186 |    0.14     0.00     0.00     0.07     0.40     0.38     0.21
+     >186 |    0.20     0.00     0.50     0.10     0.14     0.14     0.14
+-------------------------------------------------------------------------
+
+. 
+. sort bpress chol
+
+. gen bp = .
+(56 missing values generated)
+
+. local labs 111.5 121.5 131.5 141.5 151.5 161.5 176.5 191.5
+
+. local i = 1
+
+. foreach val of local labs {
+  2.     replace bp = `val' in `i'/`=`i'+6'
+  3.     local i = `i' + 7
+  4. }
+(7 real changes made)
+(7 real changes made)
+(7 real changes made)
+(7 real changes made)
+(7 real changes made)
+(7 real changes made)
+(7 real changes made)
+(7 real changes made)
+
+. 
+. collapse (sum) hdis total, by(bp)
+
+. gen prop = hdis / total
+
+. 
+. blogit hdis total bp
+
+Logistic regression for grouped data                    Number of obs =  1,329
+                                                        LR chi2(1)    =  24.11
+                                                        Prob > chi2   = 0.0000
+Log likelihood = -322.35901                             Pseudo R2     = 0.0361
+
+------------------------------------------------------------------------------
+    _outcome | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          bp |   .0243382   .0048434     5.03   0.000     .0148454    .0338311
+       _cons |  -6.082033   .7243202    -8.40   0.000    -7.501675   -4.662392
+------------------------------------------------------------------------------
+
+. summarize bp, meanonly
+
+. local min = r(min)
+
+. local max = r(max)
+
+. 
+. twoway (scatter prop bp, mcolor(black)) ///
+>   (function y = invlogit(_b[_cons] + _b[bp]*x), ///
+>   range(`min' `max') n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), legend(off) ///
+>   xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
+>   caption("Observed vs. fitted proportions")
+
+. 
+. graph export "figs/fig-03-05.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-03-05.pdf saved as PDF format
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- closed on:   7 Dec 2026, 12:16:22
+ closed on:   7 Dec 2026, 14:55:47
 -----------------------------------------------------------------------------------------------------------
