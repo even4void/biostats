@@ -10,11 +10,11 @@ codebook, compact
 
 replace lwt = lwt * 0.45
 
-label define race_lbl 1 "white" 2 "black" 3 "other"
-label values race race_lbl
+label define race 1 "white" 2 "black" 3 "other"
+label values race race
 
-label define smoke_lbl 0 "non-smoker" 1 "smoker"
-label values smoke smoke_lbl
+label define smoke 0 "non-smoker" 1 "smoker"
+label values smoke smoke
 
 replace ftv = 2 if ftv > 2 & !missing(ftv)
 
@@ -32,9 +32,9 @@ table1, by(low) ///
 preserve
     xtile lwt3 = lwt, nq(3)
     centile lwt, centile(0 `=100/3' `=200/3' 100)
-    label define lwt3_lbl 1 "[`:di %3.1f r(c_1)', `:di %3.1f r(c_2)')" 2 ///
+    label define lwt3 1 "[`:di %3.1f r(c_1)', `:di %3.1f r(c_2)')" 2 ///
       "[`:di %3.1f r(c_2)', `:di %3.1f r(c_3)')" 3 "[`:di %3.1f r(c_3)', `:di %4.1f r(c_4)']"
-    label values lwt3 lwt3_lbl
+    label values lwt3 lwt3
 
     gen obs_total = _N
     collapse (sum) low (first) obs_total, by(race lwt3 smoke)
@@ -110,7 +110,50 @@ marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthic
 
 graph export "figs/fig-03-04.pdf", replace
 
+* hdis
+import delimited ../data/hdis.csv, clear
+
+label define bpress 1 "<117" 2 "117-126" 3 "127-136" 4 "137-146" 5 "147-156" 6 "157-166" 7 ///
+  "167-186" 8 ">186"
+label define chol 1 "<200" 2 "200-209" 3 "210-219" 4 "220-244" 5 "245-259" 6 "260-284" 7 ">284"
+
+encode bpress, gen(bpress_) label(bpress)
+encode chol, gen(chol_) label(chol)
+drop bpress chol
+rename bpress_ bpress
+rename chol_ chol
+
+gen prop = hdis / total
+tabdisp bpress chol, cellvar(prop) format(%9.2f)
+
+sort bpress chol
+gen bp = .
+local labs 111.5 121.5 131.5 141.5 151.5 161.5 176.5 191.5
+local i = 1
+foreach val of local labs {
+    replace bp = `val' in `i'/`=`i'+6'
+    local i = `i' + 7
+}
+
+collapse (sum) hdis total, by(bp)
+gen prop = hdis / total
+
+blogit hdis total bp
+predict ys, n
+gen yhat = ys / total
+list bp hdis total prop yhat
+
+twoway (scatter prop bp, mcolor(black)) ///
+  (line yhat bp, sort lcolor(cranberry*0.6) lwidth(medthick)), legend(off) ///
+  xtitle("Blood pressure (mm Hg)") ytitle("Proportion CHD") ///
+  caption("Observed vs. fitted proportions")
+
+graph export "figs/fig-03-05.pdf", replace
+
 log close
+
+
+
 
 
 
