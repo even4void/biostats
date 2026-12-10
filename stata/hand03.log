@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- opened on:   7 Dec 2026, 15:28:03
+ opened on:  10 Dec 2026, 21:11:55
 
 . 
 . * birthwt
@@ -82,8 +82,8 @@ variable lwt was int now float
 file /Users/chl/cwd/biostats/stata/figs/fig-03-01.pdf saved as PDF format
 
 . 
-. table1, ///
->   by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
+. table1, by(low) ///
+>   vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
   +-------------------------------------------------------------------------------------------------------+
   | Factor                                               Level        low = 0       low = 1       p-value |
   |-------------------------------------------------------------------------------------------------------|
@@ -717,8 +717,8 @@ Expression: Pr(low), predict()
 . local y3 = M[1, `offset' * 3 + 3]
 
 . 
-. marginsplot, ///
->   noci recast(line) legend(off) plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
+. marginsplot, noci recast(line) legend(off) ///
+>   plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
 >   plot2opts(lcolor("143 209 117") lpattern(solid) lwidth(medthick)) ///
 >   plot3opts(lcolor("63 45 84") lpattern(solid) lwidth(medthick)) ///
 >   text(`y1' `clab' "white", place(s) color("209 137 117")) ///
@@ -863,8 +863,7 @@ Expression: Linear prediction (log odds), predict(xb)
 --------------------------------------------------------------------------------
 
 . 
-. marginsplot, ///
->   recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
+. marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
 >   plot2opts(lcolor("218 165 32") lwidth(medthick)) ci1opts(fcolor(gs10%40) lwidth(none)) ///
 >   ci2opts(fcolor(gs10%40) lwidth(none)) ///
 >   ylabel(-4(2)2, grid glcolor(gs14) glwidth(thin) angle(0) noticks) ///
@@ -873,8 +872,7 @@ Expression: Linear prediction (log odds), predict(xb)
 >   xmtick(45(10)85, grid glcolor(gs15) glwidth(vthin) noticks) xscale(noline) yscale(noline) ///
 >   xtitle("lwt") ytitle("log odds") title("") ///
 >   legend(order(3 "non-smoker" 4 "smoker") title("smoke", size(medsmall) pos(11)) position(3) ///
->     cols(1) ///
->     region(lcolor(none))) ///
+>     cols(1) region(lcolor(none))) ///
 >   text(-3.4 65 "{&chi}{sup:2}{sub:1} = `chi2'  P = `pval'", size(medsmall)) ///
 >   graphregion(color(white)) plotregion(color(white))
 
@@ -1066,20 +1064,232 @@ Log likelihood   = -194.5540979                   BIC             =  -400.8002
 
 . 
 . twoway (scatter count days if days <= 120, mcolor(black)) ///
->        (function y = exp(_b[_cons] + _b[days]*x), range(0 120) n(300) ///
->         lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
->        xscale(range(0 120)) xlabel(0(30)120) ///
->        legend(off) ///
->        xtitle("No. days") ytitle("No. students diagnosed")
+>   (function y = exp(_b[_cons] + _b[days]*x), ///
+>     range(0 120) n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
+>   xscale(range(0 120)) xlabel(0(30)120) legend(off) xtitle("No. days") ///
+>   ytitle("No. students diagnosed")
 
 . 
 . graph export "figs/fig-03-07.pdf", replace
 file /Users/chl/cwd/biostats/stata/figs/fig-03-07.pdf saved as PDF format
 
 . 
+. * lung cancer data
+. import delimited ../data/lung.csv, clear
+(10 vars, 228 obs)
+
+. 
+. label define sex 1 "Male" 2 "Female"
+
+. label values sex sex
+
+. 
+. stset time, failure(status == 2)
+
+Survival-time data settings
+
+         Failure event: status==2
+Observed time interval: (0, time]
+     Exit on or before: failure
+
+--------------------------------------------------------------------------
+        228  total observations
+          0  exclusions
+--------------------------------------------------------------------------
+        228  observations remaining, representing
+        165  failures in single-record/single-failure data
+     69,593  total analysis time at risk and under observation
+                                                At risk from t =         0
+                                     Earliest observed entry t =         0
+                                          Last observed exit t =     1,022
+
+. list _t0 _t _d _st in 1/6
+
+     +-----------------------+
+     | _t0     _t   _d   _st |
+     |-----------------------|
+  1. |   0    306    1     1 |
+  2. |   0    455    1     1 |
+  3. |   0   1010    0     1 |
+  4. |   0    210    1     1 |
+  5. |   0    883    1     1 |
+     |-----------------------|
+  6. |   0   1022    0     1 |
+     +-----------------------+
+
+. 
+. sts list, at(1(20)200)
+
+        Failure _d: status==2
+  Analysis time _t: time
+
+Kaplan–Meier survivor function
+
+              Beg.             Survivor      Std.
+    Time     total     Fail    function     error     [95% conf. int.]
+----------------------------------------------------------------------
+       1         0        0      1.0000         .          .         .
+      21       221        8      0.9649    0.0122     0.9311    0.9823
+      41       218        3      0.9518    0.0142     0.9146    0.9730
+      61       211        7      0.9211    0.0179     0.8776    0.9495
+      81       205        7      0.8904    0.0207     0.8420    0.9245
+     101       198        6      0.8640    0.0227     0.8122    0.9023
+     121       190        6      0.8374    0.0245     0.7827    0.8794
+     141       185        5      0.8153    0.0257     0.7584    0.8600
+     161       178        8      0.7798    0.0275     0.7201    0.8283
+     181       159       15      0.7126    0.0301     0.6488    0.7669
+----------------------------------------------------------------------
+Note: Survivor function is calculated over full data and evaluated at
+      indicated times; it is not calculated from aggregates shown at left.
+
+. 
+. sts graph, by(sex) censored(single) plot1opts(lcolor("70 130 180") lwidth(medthick)) ///
+>   plot2opts(lcolor("230 159 0") lwidth(medthick)) ci ///
+>   ci1opts(fcolor("70 130 180%25") lcolor(none)) ci2opts(fcolor("230 159 0%25") lcolor(none)) ///
+>   censopts(lcolor(gs6)) ///
+>   ylabel(0 "0%" .25 "25%" .5 "50%" .75 "75%" 1 "100%", ///
+>     angle(horizontal) notick grid glcolor(gs14) glpattern(solid)) ///
+>   xlabel(0(250)1000, notick grid glcolor(gs14) glpattern(solid)) yscale(noline) xscale(noline) ///
+>   graphregion(color(white)) plotregion(color(white)) ///
+>   legend(order(5 "Male" 6 "Female") cols(1) position(2) ring(0) symxsize(medium) ///
+>     region(lcolor(none) fcolor(none))) title("") xtitle("Followup time (hr.)") ///
+>   ytitle("Probability survival")
+
+        Failure _d: status==2
+  Analysis time _t: time
+
+. 
+. graph export "figs/fig-03-08.pdf", replace
+file /Users/chl/cwd/biostats/stata/figs/fig-03-08.pdf saved as PDF format
+
+. 
+. sts test sex, logrank
+
+        Failure _d: status==2
+  Analysis time _t: time
+
+Equality of survivor functions
+Log-rank test
+
+       |  Observed       Expected
+sex    |    events         events
+-------+-------------------------
+  Male |       112          91.58
+Female |        53          73.42
+-------+-------------------------
+ Total |       165         165.00
+
+                 chi2(1) =  10.33
+                 Pr>chi2 = 0.0013
+
+. 
+. stcox i.sex
+
+        Failure _d: status==2
+  Analysis time _t: time
+
+Iteration 0:  Log likelihood = -750.12202
+Iteration 1:  Log likelihood = -744.83027
+Iteration 2:  Log likelihood = -744.81818
+Iteration 3:  Log likelihood = -744.81818
+Refining estimates:
+Iteration 0:  Log likelihood = -744.81818
+
+Cox regression with Breslow method for ties
+
+No. of subjects =    228                                Number of obs =    228
+No. of failures =    165
+Time at risk    = 69,593
+                                                        LR chi2(1)    =  10.61
+Log likelihood = -744.81818                             Prob > chi2   = 0.0011
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         sex |
+     Female  |   .5883716   .0983645    -3.17   0.002     .4239817    .8165002
+------------------------------------------------------------------------------
+
+. stcox i.sex, strata(age)
+
+        Failure _d: status==2
+  Analysis time _t: time
+
+Iteration 0:  Log likelihood = -214.35145
+Iteration 1:  Log likelihood = -209.53255
+Iteration 2:  Log likelihood =  -209.5205
+Iteration 3:  Log likelihood =  -209.5205
+Refining estimates:
+Iteration 0:  Log likelihood =  -209.5205
+
+Stratified Cox regression with Breslow method for ties
+Strata variable: age
+
+No. of subjects =    228                                Number of obs =    228
+No. of failures =    165
+Time at risk    = 69,593
+                                                        LR chi2(1)    =   9.66
+Log likelihood = -209.5205                              Prob > chi2   = 0.0019
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         sex |
+     Female  |    .527468   .1116309    -3.02   0.003     .3483788    .7986206
+------------------------------------------------------------------------------
+
+. 
+. * PBC
+. import delimited ../data/pbc.csv, clear
+(28 vars, 312 obs)
+
+. 
+. label define rx 1 "Placebo" 2 "DPCA"
+
+. label values rx rx
+
+. label define sex 0 "M" 1 "F"
+
+. label values sex sex
+
+. 
+. xtile age4 = age, nq(4)
+
+. 
+. tab status rx
+
+           |          rx
+    status |   Placebo       DPCA |     Total
+-----------+----------------------+----------
+         0 |        93         94 |       187 
+         1 |        65         60 |       125 
+-----------+----------------------+----------
+     Total |       158        154 |       312 
+
+. tab status sex
+
+           |          sex
+    status |         M          F |     Total
+-----------+----------------------+----------
+         0 |        14        173 |       187 
+         1 |        22        103 |       125 
+-----------+----------------------+----------
+     Total |        36        276 |       312 
+
+. tab status age4
+
+           |             4 quantiles of age
+    status |         1          2          3          4 |     Total
+-----------+--------------------------------------------+----------
+         0 |        59         52         41         35 |       187 
+         1 |        19         26         37         43 |       125 
+-----------+--------------------------------------------+----------
+     Total |        78         78         78         78 |       312 
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand03.log
   log type:  text
- closed on:   7 Dec 2026, 15:28:06
+ closed on:  10 Dec 2026, 21:12:07
 -----------------------------------------------------------------------------------------------------------

@@ -27,8 +27,8 @@ twoway (scatter bwt lwt if low == 0, mcolor(gs8) ms(oh)) ///
 
 graph export "figs/fig-03-01.pdf", replace
 
-table1, ///
-  by(low) vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
+table1, by(low) ///
+  vars(age contn %4.1f \ lwt contn %4.1f\ race cat \ smoke cat \ ht bin \ ui bin \ ftv cat)
 
 preserve
     xtile lwt3 = lwt, nq(3)
@@ -76,8 +76,8 @@ local y1 = M[1, `offset' * 3 + 1]
 local y2 = M[1, `offset' * 3 + 2]
 local y3 = M[1, `offset' * 3 + 3]
 
-marginsplot, ///
-  noci recast(line) legend(off) plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
+marginsplot, noci recast(line) legend(off) ///
+  plot1opts(lcolor("209 137 117") lpattern(solid) lwidth(medthick)) ///
   plot2opts(lcolor("143 209 117") lpattern(solid) lwidth(medthick)) ///
   plot3opts(lcolor("63 45 84") lpattern(solid) lwidth(medthick)) ///
   text(`y1' `clab' "white", place(s) color("209 137 117")) ///
@@ -96,8 +96,7 @@ local pval : display %5.3f r(p)
 
 margins smoke, at(lwt=(42.5(2.5)85) race=1 ui=1) predict(xb)
 
-marginsplot, ///
-  recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
+marginsplot, recast(line) recastci(rarea) plot1opts(lcolor(black) lwidth(medthick)) ///
   plot2opts(lcolor("218 165 32") lwidth(medthick)) ci1opts(fcolor(gs10%40) lwidth(none)) ///
   ci2opts(fcolor(gs10%40) lwidth(none)) ///
   ylabel(-4(2)2, grid glcolor(gs14) glwidth(thin) angle(0) noticks) ///
@@ -106,8 +105,7 @@ marginsplot, ///
   xmtick(45(10)85, grid glcolor(gs15) glwidth(vthin) noticks) xscale(noline) yscale(noline) ///
   xtitle("lwt") ytitle("log odds") title("") ///
   legend(order(3 "non-smoker" 4 "smoker") title("smoke", size(medsmall) pos(11)) position(3) ///
-    cols(1) ///
-    region(lcolor(none))) ///
+    cols(1) region(lcolor(none))) ///
   text(-3.4 65 "{&chi}{sup:2}{sub:1} = `chi2'  P = `pval'", size(medsmall)) ///
   graphregion(color(white)) plotregion(color(white))
 
@@ -171,13 +169,55 @@ poisson count days
 glm count days, family(poisson) link(log) scale(x2)
 
 twoway (scatter count days if days <= 120, mcolor(black)) ///
-       (function y = exp(_b[_cons] + _b[days]*x), range(0 120) n(300) ///
-        lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
-       xscale(range(0 120)) xlabel(0(30)120) ///
-       legend(off) ///
-       xtitle("No. days") ytitle("No. students diagnosed")
+  (function y = exp(_b[_cons] + _b[days]*x), ///
+    range(0 120) n(300) lcolor(cranberry*0.6) lpattern(solid) lwidth(medthick)), ///
+  xscale(range(0 120)) xlabel(0(30)120) legend(off) xtitle("No. days") ///
+  ytitle("No. students diagnosed")
 
 graph export "figs/fig-03-07.pdf", replace
 
-log close
+* lung cancer data
+import delimited ../data/lung.csv, clear
 
+label define sex 1 "Male" 2 "Female"
+label values sex sex
+
+stset time, failure(status == 2)
+list _t0 _t _d _st in 1/6
+
+sts list, at(1(20)200)
+
+sts graph, by(sex) censored(single) plot1opts(lcolor("70 130 180") lwidth(medthick)) ///
+  plot2opts(lcolor("230 159 0") lwidth(medthick)) ci ///
+  ci1opts(fcolor("70 130 180%25") lcolor(none)) ci2opts(fcolor("230 159 0%25") lcolor(none)) ///
+  censopts(lcolor(gs6)) ///
+  ylabel(0 "0%" .25 "25%" .5 "50%" .75 "75%" 1 "100%", ///
+    angle(horizontal) notick grid glcolor(gs14) glpattern(solid)) ///
+  xlabel(0(250)1000, notick grid glcolor(gs14) glpattern(solid)) yscale(noline) xscale(noline) ///
+  graphregion(color(white)) plotregion(color(white)) ///
+  legend(order(5 "Male" 6 "Female") cols(1) position(2) ring(0) symxsize(medium) ///
+    region(lcolor(none) fcolor(none))) title("") xtitle("Followup time (hr.)") ///
+  ytitle("Probability survival")
+
+graph export "figs/fig-03-08.pdf", replace
+
+sts test sex, logrank
+
+stcox i.sex
+stcox i.sex, strata(age)
+
+* PBC
+import delimited ../data/pbc.csv, clear
+
+label define rx 1 "Placebo" 2 "DPCA"
+label values rx rx
+label define sex 0 "M" 1 "F"
+label values sex sex
+
+xtile age4 = age, nq(4)
+
+tab status rx
+tab status sex
+tab status age4
+
+log close
