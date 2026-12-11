@@ -1,0 +1,20 @@
+[project]
+name = "biostats"
+version = "0.1.0"
+description = "Biostatistics scripts"
+requires-python = ">=3.12"
+dependencies = [
+    "lifelines",
+    "numpy",
+    "pandas",
+    "plotnine",
+    "pyreadr",
+    "rdatasets>=0.2.10",
+    "scikit-misc",
+    "scipy",
+    "statsmodels",
+    "tableone",
+]
+
+[tool.uv]
+package = false

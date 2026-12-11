@@ -1,6 +1,14 @@
+Packages managed using uv (Python 3.13), see pyproject.toml:
+
+lifelines
 numpy
 pandas
 plotnine
+pyreadr
 rdatasets
+scikit-misc
 scipy
 statsmodels
+tableone
+
+Size of the venv: approx. 256 Mo (macOS).

@@ -7,7 +7,7 @@ all: dist
 dist: $(SRC)
 
 %.log: %.py
-	python3 $< | tee $@
+	uv run $< | tee $@
 
 clean:
 	rm -rf *.log figs/*
