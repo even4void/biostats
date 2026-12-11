@@ -1,5 +1,5 @@
 import numpy as np
-import pandas
+import pandas as pd
 import statsmodels.api as sm
 import statsmodels.stats.multicomp as mc
 from plotnine import *
@@ -13,8 +13,10 @@ theme_set(theme_minimal())
 ## genotype data ##
 ###################
 
-d = pandas.read_stata("../data/polymorphism_v13.dta")
-d.dtypes
+d = pd.read_stata("../data/polymorphism_v13.dta")
+assert isinstance(d, pd.DataFrame)
+
+print(d.info())
 
 avg = d.groupby("genotype")["age"].agg([np.mean, np.std, np.size])
 print(f"{avg}", end="\n\n")
@@ -54,13 +56,18 @@ print(f"{tbl}", end="\n\n")
 
 print(f"{m.summary()}", end="\n\n")
 
+d_sub = d[d["genotype"] != "0.7/0.7"].dropna(subset=["age", "genotype"])
+sub_groups = [vals["age"].values for _, vals in d_sub.groupby("genotype", observed=True)]
+t, p = stats.ttest_ind(sub_groups[0], sub_groups[1], equal_var=True)
+print(f"\nTwo-sample t-test (excluding 0.7/0.7): t = {t:.6f}, p = {p:.6f}")
+
 #################
 ## weight data ##
 #################
 
-_d = pandas.read_table("../data/weight.dat", delimiter=" ", header=None)
+_d = pd.read_table("../data/weight.dat", delimiter=" ", header=None)
 # d = d.T.stack().rename_axis(("type", "level")).reset_index(name="weight")
-d = pandas.DataFrame({"weight": np.hstack(np.array(_d).T)})  # type: ignore
+d = pd.DataFrame({"weight": np.hstack(np.array(_d).T)})  # type: ignore
 d["type"] = np.repeat(["Beef", "Cereal"], 20)
 d["level"] = np.tile(np.repeat(["Low", "High"], 10), 2)
 
@@ -87,7 +94,7 @@ def smean_cl_normal(values, conf_level=0.95):
     m = np.mean(xs)
     se = stats.sem(xs)
     cb = se * stats.t._ppf((1 + conf_level) / 2, len(xs) - 1)
-    return pandas.Series({"mean": m, "lower": m - cb, "upper": m + cb})
+    return pd.Series({"mean": m, "lower": m - cb, "upper": m + cb})
 
 
 avg = d.groupby(["type", "level"])["weight"].apply(smean_cl_normal)
