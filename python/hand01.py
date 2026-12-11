@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -6,8 +8,29 @@ from plotnine import *
 from rdatasets import data
 from scipy import stats
 from statsmodels.formula.api import ols
+from statsmodels.stats.anova import anova_lm
+
+from utils import smean_cl_normal
 
 theme_set(theme_minimal())
+
+
+class TeeLogger:
+    def __init__(self, filename):
+        self.terminal = sys.stdout
+        self.log = open(filename, "a", encoding="utf-8")  # noqa: SIM115
+
+    def write(self, message):
+        self.terminal.write(message)
+        self.log.write(message)
+
+    def flush(self):
+        self.terminal.flush()
+        self.log.flush()
+
+
+orig_stdout = sys.stdout
+sys.stdout = TeeLogger("hand01.log")
 
 ###################
 ## genotype data ##
@@ -43,7 +66,7 @@ p = (
     ggplot(avg, aes(x="genotype", y="mean"))
     + geom_errorbar(aes(ymin="Lower", ymax="Upper"), width=0.1)
     + geom_point()
-    + geom_jitter(d, aes(x="genotype", y="age"), width=0.05, color="gray", alpha=0.5)
+    + geom_jitter(aes(x="genotype", y="age"), d, width=0.05, color="gray", alpha=0.5)
     + labs(x="Genotype", y="Age at diagnosis")
 )
 p.save("figs/fig-01-02.pdf", height=6, width=8)
@@ -57,9 +80,15 @@ print(f"{tbl}", end="\n\n")
 print(f"{m.summary()}", end="\n\n")
 
 d_sub = d[d["genotype"] != "0.7/0.7"].dropna(subset=["age", "genotype"])
-sub_groups = [vals["age"].values for _, vals in d_sub.groupby("genotype", observed=True)]
+sub_groups = [
+    vals["age"].values for _, vals in d_sub.groupby("genotype", observed=True)
+]
 t, p = stats.ttest_ind(sub_groups[0], sub_groups[1], equal_var=True)
 print(f"\nTwo-sample t-test (excluding 0.7/0.7): t = {t:.6f}, p = {p:.6f}")
+
+m = ols("age ~ genotype", data=d).fit()
+print(m.summary())
+print(anova_lm(m))
 
 #################
 ## weight data ##
@@ -70,6 +99,8 @@ _d = pd.read_table("../data/weight.dat", delimiter=" ", header=None)
 d = pd.DataFrame({"weight": np.hstack(np.array(_d).T)})  # type: ignore
 d["type"] = np.repeat(["Beef", "Cereal"], 20)
 d["level"] = np.tile(np.repeat(["Low", "High"], 10), 2)
+
+print(d.head())
 
 p = (
     ggplot(d, aes(x="level", y="weight"))
@@ -87,14 +118,6 @@ p = (
     + labs(x="Diet level", y="Rat weight (g)")
 )
 p.save("figs/fig-01-04.pdf", height=6, width=8)
-
-
-def smean_cl_normal(values, conf_level=0.95):
-    xs = np.asarray(values)
-    m = np.mean(xs)
-    se = stats.sem(xs)
-    cb = se * stats.t._ppf((1 + conf_level) / 2, len(xs) - 1)
-    return pd.Series({"mean": m, "lower": m - cb, "upper": m + cb})
 
 
 avg = d.groupby(["type", "level"])["weight"].apply(smean_cl_normal)
@@ -137,8 +160,10 @@ r = d.groupby(["supp", "dose"], as_index=False)["len"].mean()
 p = (
     ggplot(d, aes(x="dose", y="len", color="supp"))
     + geom_point(position=position_jitterdodge(jitter_width=0.1, dodge_width=0.25))
-    + geom_line(r, aes(x="dose", y="len", color="supp"))
-    + scale_color_manual(values=["steelblue", "orange"], guide=False)
+    + geom_line(aes(x="dose", y="len", color="supp"), r)
+    + scale_color_manual(values=["steelblue", "orange"], guide=None)
     + labs(x="Dose (mg/day)", y="Length (oc. unit)")
 )
 p.save("figs/fig-01-06.pdf", height=6, width=8)
+
+sys.stdout = orig_stdout
