@@ -1,0 +1,66 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                    fev   R-squared:                       0.754
+Model:                            OLS   Adj. R-squared:                  0.753
+Method:                 Least Squares   F-statistic:                     1995.
+Date:                Sat, 12 Dec 2026   Prob (F-statistic):          1.57e-200
+Time:                        20:18:17   Log-Likelihood:                -376.05
+No. Observations:                 654   AIC:                             756.1
+Df Residuals:                     652   BIC:                             765.1
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept     -5.4327      0.181    -29.939      0.000      -5.789      -5.076
+height         0.0520      0.001     44.662      0.000       0.050       0.054
+==============================================================================
+Omnibus:                       37.490   Durbin-Watson:                   1.608
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               91.349
+Skew:                           0.284   Prob(JB):                     1.46e-20
+Kurtosis:                       4.740   Cond. No.                     1.68e+03
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 1.68e+03. This might indicate that there are
+strong multicollinearity or other numerical problems.
+   dfb_Intercept  dfb_height   cooks_d  standard_resid  hat_diag  dffits_internal  student_resid    dffits
+0      -0.033804    0.030093  0.001309       -1.057161  0.002337        -0.051169      -1.057256 -0.051174
+1       0.185506   -0.203300  0.036133       -4.581471  0.003431        -0.268825      -4.653474 -0.273050
+2      -0.008109    0.007541  0.000049       -0.165262  0.003607        -0.009943      -0.165138 -0.009936
+3      -0.013031    0.012286  0.000113       -0.219538  0.004651        -0.015007      -0.219378 -0.014996
+4      -0.014213    0.012653  0.000232       -0.444809  0.002337        -0.021530      -0.444535 -0.021517
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                    fev   R-squared:                       0.754
+Model:                            OLS   Adj. R-squared:                  0.753
+Method:                 Least Squares   F-statistic:                     1995.
+Date:                Sat, 12 Dec 2026   Prob (F-statistic):          1.57e-200
+Time:                        20:20:43   Log-Likelihood:                -376.05
+No. Observations:                 654   AIC:                             756.1
+Df Residuals:                     652   BIC:                             765.1
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept     -5.4327      0.181    -29.939      0.000      -5.789      -5.076
+height         0.0520      0.001     44.662      0.000       0.050       0.054
+==============================================================================
+Omnibus:                       37.490   Durbin-Watson:                   1.608
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               91.349
+Skew:                           0.284   Prob(JB):                     1.46e-20
+Kurtosis:                       4.740   Cond. No.                     1.68e+03
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 1.68e+03. This might indicate that there are
+strong multicollinearity or other numerical problems.
+   dfb_Intercept  dfb_height   cooks_d  standard_resid  hat_diag  dffits_internal  student_resid    dffits
+0      -0.033804    0.030093  0.001309       -1.057161  0.002337        -0.051169      -1.057256 -0.051174
+1       0.185506   -0.203300  0.036133       -4.581471  0.003431        -0.268825      -4.653474 -0.273050
+2      -0.008109    0.007541  0.000049       -0.165262  0.003607        -0.009943      -0.165138 -0.009936
+3      -0.013031    0.012286  0.000113       -0.219538  0.004651        -0.015007      -0.219378 -0.014996
+4      -0.014213    0.012653  0.000232       -0.444809  0.002337        -0.021530      -0.444535 -0.021517
