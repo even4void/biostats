@@ -1,3 +1,5 @@
+Packages managed using renv, see renv.lock:
+
 Hmisc
 cowplot
 directlabels
