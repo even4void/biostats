@@ -41,7 +41,7 @@ assert isinstance(d, pd.DataFrame)
 
 print(d.info())
 
-avg = d.groupby("genotype")["age"].agg([np.mean, np.std, np.size])
+avg = d.groupby("genotype", observed=False)["age"].agg([np.mean, np.std, np.size])
 print(f"{avg}", end="\n\n")
 
 p = (
@@ -50,6 +50,7 @@ p = (
     + facet_wrap("genotype", ncol=3)
     + labs(x="Age at diagnosis", y="Count")
 )
+
 p.save("figs/fig-01-01.pdf", height=6, width=8)
 
 m = ols("age ~ C(genotype)", data=d).fit()
@@ -69,6 +70,7 @@ p = (
     + geom_jitter(aes(x="genotype", y="age"), d, width=0.05, color="gray", alpha=0.5)
     + labs(x="Genotype", y="Age at diagnosis")
 )
+
 p.save("figs/fig-01-02.pdf", height=6, width=8)
 
 # FIXME(chl): How do we specify no correction at all instead of default Bonferroni?
@@ -109,6 +111,7 @@ p = (
     + facet_wrap("type", nrow=2)
     + labs(x=None, y="Rat weight (g)")
 )
+
 p.save("figs/fig-01-03.pdf", height=6, width=8)
 
 p = (
@@ -117,6 +120,7 @@ p = (
     + scale_color_manual(name="Diet type", values=["steelblue", "orange"])
     + labs(x="Diet level", y="Rat weight (g)")
 )
+
 p.save("figs/fig-01-04.pdf", height=6, width=8)
 
 
@@ -145,6 +149,7 @@ p = (
     + geom_boxplot()
     + labs(x="Treatment (Diet type x Diet level)", y="Rat weight (g)")
 )
+
 p.save("figs/fig-01-05.pdf", height=6, width=8)
 
 tbl = mc.pairwise_tukeyhsd(d["weight"], d["tx"])
@@ -155,15 +160,34 @@ print(f"{tbl.summary()}", end="\n\n")
 ######################
 
 d = data("ToothGrowth")
-r = d.groupby(["supp", "dose"], as_index=False)["len"].mean()
+d["supp"] = pd.Categorical(d["supp"], categories=["OJ", "VC"])
+
+r = d.groupby(["supp", "dose"], observed=False, as_index=False)["len"].mean()
+
+lbls = r[r["dose"] == 1]
 
 p = (
     ggplot(d, aes(x="dose", y="len", color="supp"))
     + geom_point(position=position_jitterdodge(jitter_width=0.1, dodge_width=0.25))
-    + geom_line(aes(x="dose", y="len", color="supp"), r)
+    + geom_line(data=r, mapping=aes(x="dose", y="len", color="supp"))
+    + geom_text(
+        data=lbls,
+        mapping=aes(label="supp"),
+        ha="left",
+        nudge_x=0.05,
+        nudge_y=1.5,
+        size=8,
+    )
     + scale_color_manual(values=["steelblue", "orange"], guide=None)
+    + expand_limits(x=2.2)
     + labs(x="Dose (mg/day)", y="Length (oc. unit)")
 )
+
 p.save("figs/fig-01-06.pdf", height=6, width=8)
+
+rng = np.random.default_rng(101)
+na_indices = rng.choice(len(d), size=6, replace=False)
+d.iloc[na_indices, d.columns.get_loc("len")] = np.nan
+# NOTE: d["len"].isna().sum())
 
 sys.stdout = orig_stdout
