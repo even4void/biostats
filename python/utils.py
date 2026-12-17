@@ -1,11 +1,15 @@
-from collections.abc import Hashable
+from collections.abc import Hashable, Sequence
 from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+import statsmodels.formula.api as smf
 from scipy import stats
+from statsmodels.regression.linear_model import RegressionResultsWrapper
 from statsmodels.stats.multitest import multipletests
+
+DEFAULT_FP_POWERS: tuple[float, ...] = (-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0, 3.0)
 
 PAdjustMethod = Literal[
     "none",
@@ -28,6 +32,7 @@ def direct_labels(
     y_col: Hashable,
     group_col: Hashable,
 ) -> pd.DataFrame:
+    """Add labels to a graphic."""
     idx = df.groupby(group_col, observed=False)[x_col].idxmax()
     return df.loc[idx, [x_col, y_col, group_col]]
 
@@ -36,6 +41,7 @@ def smean_cl_normal(
     values: npt.ArrayLike,
     conf_level: float = 0.95,
 ) -> pd.Series:
+    """Compute mean and gaussian confidence intervals."""
     xs = np.asarray(values, dtype=float)
     m = float(np.mean(xs))
     se = float(stats.sem(xs))
@@ -50,6 +56,7 @@ def pairwise_t_test(
     pool_sd: bool = True,
     p_adj: PAdjustMethod = "none",
 ) -> pd.DataFrame:
+    """Pairwise t-tests with pooled SD estimate."""
     clean = df[[val_col, grp_col]].dropna()
     if isinstance(clean[grp_col].dtype, pd.CategoricalDtype):
         groups: list[Any] = [
@@ -96,4 +103,43 @@ def pairwise_t_test(
     )
     for (g1, g2), pval in zip(pairs, adj_p):
         mat.loc[g1, g2] = pval
+
     return mat
+
+
+def fp_term(x: pd.Series, power: float) -> pd.Series:
+    """Compute a single fractional polynomial transformation."""
+    if power == 0:
+        return pd.Series(np.log(x), index=x.index)
+    return x**power
+
+
+def fit_best_fp2(
+    df: pd.DataFrame,
+    target_col: str,
+    predictor_col: str,
+    powers: Sequence[float] = DEFAULT_FP_POWERS,
+) -> tuple[float, float, RegressionResultsWrapper]:
+    """Find the best second-degree fractional polynomial model (df=4) based on AIC."""
+    best_aic: float = np.inf
+    best_model: tuple[float, float, RegressionResultsWrapper] | None = None
+
+    x = df[predictor_col]
+    y = df[target_col]
+
+    for i, p1 in enumerate(powers):
+        t1 = fp_term(x, p1)
+        for p2 in powers[i:]:
+            t2 = t1 * np.log(x) if p1 == p2 else fp_term(x, p2)
+
+            tmp = pd.DataFrame({"y": y, "t1": t1, "t2": t2})
+            model = smf.ols("y ~ t1 + t2", data=tmp).fit()
+
+            if model.aic < best_aic:
+                best_aic = float(model.aic)
+                best_model = (p1, p2, model)
+
+    if best_model is None:
+        raise ValueError("No model could be fit. Ensure `powers` is non-empty.")
+
+    return best_model
