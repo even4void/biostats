@@ -3,6 +3,7 @@ import sys
 import numpy as np
 import pandas as pd
 from plotnine import *
+from rdatasets import data
 from scipy import stats
 from statsmodels.formula.api import ols
 from statsmodels.iolib.summary2 import summary_col
@@ -315,5 +316,68 @@ pps["yhat"] = ys.predicted_mean
 pps["lower"] = pps["yhat"] - scheffe_crit * ys.se_mean
 pps["upper"] = pps["yhat"] + scheffe_crit * ys.se_mean
 print(pps)
+
+###################
+## ANOREXIA data ##
+###################
+
+anorexia = data("MASS", "anorexia").iloc[:, 1:]
+print(anorexia.info())
+
+anorexia["Prewt"] = anorexia["Prewt"] * 0.45  # lbs -> kg
+anorexia["Postwt"] = anorexia["Postwt"] * 0.45
+anorexia["Treat"] = pd.Categorical(anorexia["Treat"], categories=["Cont", "CBT", "FT"])
+print(anorexia.describe(include="all"))
+
+lblt = direct_labels(anorexia, "Prewt", "Postwt", "Treat")
+
+p = (
+    ggplot(anorexia, aes(x="Prewt", y="Postwt", color="Treat"))
+    + geom_point()
+    + geom_smooth(method="lm", se=False)
+    + geom_text(data=lblt, mapping=aes(label="Treat"), ha="left", nudge_x=0.3)
+    + scale_color_manual(values=["#4D4D4D", "steelblue", "orange"], guide=None)
+    + expand_limits(x=anorexia["Prewt"].max() + 2)
+    + labs(x="Weight at entry (kg)", y="Weight at discharge (kg)")
+)
+
+p.save("figs/fig-02-10.pdf", width=8, height=6)
+
+anorexia2 = anorexia[anorexia["Treat"] != "Cont"].copy()
+anorexia2["Treat"] = anorexia2["Treat"].cat.remove_unused_categories()
+m0 = ols("Postwt ~ Prewt + Treat", data=anorexia2).fit()
+m1 = ols("Postwt ~ Prewt + Treat + Prewt:Treat", data=anorexia2).fit()
+print(anova_lm(m0, m1))
+print(m0.summary())
+print(m0.conf_int())
+
+###################
+## BIRTHWT data ##
+###################
+
+birthwt = data("MASS", "birthwt").iloc[:, 1:]
+print(birthwt.describe())
+
+birthwt["lwt"] = birthwt["lwt"] * 0.45
+birthwt["race"] = pd.Categorical(
+    birthwt["race"].map({1: "white", 2: "black", 3: "other"}),
+    categories=["white", "black", "other"],
+)
+birthwt["smoke"] = pd.Categorical(
+    birthwt["smoke"].map({0: "non-smoker", 1: "smoker"}),
+    categories=["non-smoker", "smoker"],
+)
+
+# FIXME: missing smoking status as labels in 3rd panel
+p = (
+    ggplot(birthwt, aes(x="lwt", y="bwt", color="smoke"))
+    + geom_point()
+    + geom_smooth(method="lm", se=False)
+    + scale_color_manual(values=["steelblue", "orange"], guide=None)
+    + facet_wrap("~race", ncol=3)
+    + labs(x="Mother weight (kg)", y="Baby weight (g)")
+)
+
+p.save("figs/fig-02-11.pdf")
 
 sys.stdout = orig_stdout
