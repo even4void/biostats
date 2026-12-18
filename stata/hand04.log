@@ -1,0 +1,206 @@
+-----------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/chl/cwd/biostats/stata/hand04.log
+  log type:  text
+ opened on:  18 Dec 2026, 21:00:41
+
+. 
+. * fat dataset
+. import delimited ../data/fat.csv, clear
+(3 vars, 24 obs)
+
+. describe
+
+Contains data
+ Observations:            24                  
+    Variables:             3                  
+-----------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-----------------------------------------------------------------------------------------------------------
+fecfat          float   %9.0g                 
+pilltype        str7    %9s                   
+subject         byte    %8.0g                 
+-----------------------------------------------------------------------------------------------------------
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. 
+. tabstat fecfat, by(pilltype) statistics(mean sd n) format(%9.3f)
+
+Summary for variables: fecfat
+Group variable: pilltype 
+
+pilltype |      Mean        SD         N
+---------+------------------------------
+ Capsule |    17.417    12.937     6.000
+  Coated |    31.067    24.264     6.000
+    None |    38.083    22.474     6.000
+  Tablet |    16.533    13.321     6.000
+---------+------------------------------
+   Total |    25.775    20.002    24.000
+----------------------------------------
+
+. 
+. egen mf = mean(fecfat), by(pilltype)
+
+. egen op = group(mf pilltype)
+
+. 
+. levelsof op, local(levels)
+1 2 3 4
+
+. foreach l of local levels {
+  2.     quietly levelsof pilltype if op == `l', local(lbl) clean
+  3.     label define lp `l' `"`lbl'"', modify
+  4. }
+
+. label values op lp
+
+. 
+. sort subject op
+
+. twoway (line fecfat op, connect(L) lcolor(gs12)) ///
+>   (line mf op, sort lcolor(orange) lpattern(solid) lwidth(medthick)), xtitle("") ///
+>   ytitle("Fecal Fat") xlabel(1(1)4, valuelabel) legend(off)
+
+. 
+. graph export "figs/fig-04-01.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-01.pdf saved as PDF format
+
+. 
+. anova fecfat op
+
+                         Number of obs =         24    R-squared     =  0.2183
+                         Root MSE      =    18.9649    Adj R-squared =  0.1010
+
+                  Source | Partial SS         df         MS        F    Prob>F
+              -----------+----------------------------------------------------
+                   Model |  2008.6017          3    669.5339      1.86  0.1687
+                         |
+                      op |  2008.6017          3    669.5339      1.86  0.1687
+                         |
+                Residual |  7193.3633         20   359.66816  
+              -----------+----------------------------------------------------
+                   Total |   9201.965         23   400.08543  
+
+. anova fecfat op subject
+
+                         Number of obs =         24    R-squared     =  0.8256
+                         Root MSE      =     10.344    Adj R-squared =  0.7326
+
+                  Source | Partial SS         df         MS        F    Prob>F
+              -----------+----------------------------------------------------
+                   Model |  7596.9817          8   949.62271      8.88  0.0002
+                         |
+                      op |  2008.6017          3    669.5339      6.26  0.0057
+                 subject |    5588.38          5    1117.676     10.45  0.0002
+                         |
+                Residual |  1604.9833         15   106.99889  
+              -----------+----------------------------------------------------
+                   Total |   9201.965         23   400.08543  
+
+. anova fecfat op subject, repeated(op)
+
+                         Number of obs =         24    R-squared     =  0.8256
+                         Root MSE      =     10.344    Adj R-squared =  0.7326
+
+                  Source | Partial SS         df         MS        F    Prob>F
+              -----------+----------------------------------------------------
+                   Model |  7596.9817          8   949.62271      8.88  0.0002
+                         |
+                      op |  2008.6017          3    669.5339      6.26  0.0057
+                 subject |    5588.38          5    1117.676     10.45  0.0002
+                         |
+                Residual |  1604.9833         15   106.99889  
+              -----------+----------------------------------------------------
+                   Total |   9201.965         23   400.08543  
+
+
+Between-subjects error term:  subject
+                     Levels:  6         (5 df)
+     Lowest b.s.e. variable:  subject
+
+Repeated variable: op
+                                          Huynh-Feldt epsilon        =  0.8006
+                                          Greenhouse-Geisser epsilon =  0.5558
+                                          Box's conservative epsilon =  0.3333
+
+                                            ------------ Prob > F ------------
+                  Source |     df      F    Regular    H-F      G-G      Box
+              -----------+----------------------------------------------------
+                      op |      3     6.26   0.0057   0.0111   0.0252   0.0544
+                Residual |     15
+              ----------------------------------------------------------------
+
+. 
+. mixed fecfat i.op || subject:, reml
+
+Performing EM optimization: 
+
+Performing gradient-based optimization: 
+
+Iteration 0:  Log restricted-likelihood = -84.555945  
+Iteration 1:  Log restricted-likelihood = -84.555945  
+
+Computing standard errors:
+
+Mixed-effects REML regression                        Number of obs    =     24
+Group variable: subject                              Number of groups =      6
+                                                     Obs per group:
+                                                                  min =      4
+                                                                  avg =    4.0
+                                                                  max =      4
+                                                     Wald chi2(3)     =  18.77
+Log restricted-likelihood = -84.555945               Prob > chi2      = 0.0003
+
+------------------------------------------------------------------------------
+      fecfat | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          op |
+    Capsule  |   .8833336   5.972126     0.15   0.882    -10.82182    12.58849
+     Coated  |   14.53333   5.972126     2.43   0.015     2.828181    26.23848
+       None  |      21.55   5.972126     3.61   0.000     9.844849    33.25515
+             |
+       _cons |   16.53333   7.742398     2.14   0.033     1.358512    31.70815
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+subject: Identity            |
+                  var(_cons) |   252.6695     176.99      64.01811    997.2471
+-----------------------------+------------------------------------------------
+               var(Residual) |   106.9989   39.07045      52.30755    218.8739
+------------------------------------------------------------------------------
+LR test vs. linear model: chibar2(01) = 12.52         Prob >= chibar2 = 0.0002
+
+. estat icc
+
+Residual intraclass correlation
+
+------------------------------------------------------------------------------
+                       Level |        ICC   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+                     subject |   .7025069   .1687837      .3265948    .9199859
+------------------------------------------------------------------------------
+
+. 
+. predict yhat, fitted
+
+. 
+. twoway (line yhat op, connect(L) lcolor(gs10)) ///
+>   (line mf op, sort lcolor(orange) lpattern(solid) lwidth(medthick)), xtitle("") ///
+>   ytitle("Predicted Fecal Fat") xlabel(1(1)4, valuelabel) legend(off)
+
+. 
+. graph export "figs/fig-04-02.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-02.pdf saved as PDF format
+
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/chl/cwd/biostats/stata/hand04.log
+  log type:  text
+ closed on:  18 Dec 2026, 21:00:41
+-----------------------------------------------------------------------------------------------------------
