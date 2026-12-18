@@ -2,10 +2,10 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand02.log
   log type:  text
- opened on:  15 Sep 2026, 15:11:10
+ opened on:  18 Dec 2026, 18:00:20
 
 . 
-. // FEV data
+. * FEV data
 . import delimited ../data/fev.csv, clear
 (6 vars, 654 obs)
 
@@ -106,13 +106,11 @@ file /Users/chl/cwd/biostats/stata/figs/fig-02-01.pdf saved as PDF format
 file /Users/chl/cwd/biostats/stata/figs/fig-02-02.pdf saved as PDF format
 
 . 
-. twoway scatter fev age if sex == 1, ytitle(FEV) mc(ebblue) ms(oh) ///
->   || scatter fev age if sex == 2, mc(orange) ms(oh) ///
->   || lowess fev age, legend(off) name(h6)
+. twoway scatter fev age if sex == 1, ytitle(FEV) mc(ebblue) ms(oh) || scatter fev age if sex == 2, ///
+>   mc(orange) ms(oh) || lowess fev age, legend(off) name(h6)
 
-. twoway scatter fev height if sex == 1, ytitle(Height) mc(ebblue) ms(oh) ///
->   || scatter fev height if sex == 2, mc(orange) ms(oh) ///
->   || lowess fev height, legend(off) name(h7)
+. twoway scatter fev height if sex == 1, ytitle(Height) mc(ebblue) ms(oh) || scatter fev height if ///
+>   sex == 2, mc(orange) ms(oh) || lowess fev height, legend(off) name(h7)
 
 . graph combine h6 h7, row(1)
 
@@ -168,10 +166,8 @@ file /Users/chl/cwd/biostats/stata/figs/fig-02-04.pdf saved as PDF format
 id_ generated as str5
 
 . 
-. twoway lowess rstd yhat, ms(i) yline(-2) yline(2) ///
->   || scatter rstd yhat if outliers, mlabel(id_) ///
->   || scatter rstd yhat if outliers == 0, ms(oh) ///
->   legend(off) ytitle(Standard residuals) ms(o)
+. twoway lowess rstd yhat, ms(i) yline(-2) yline(2) || scatter rstd yhat if outliers, mlabel(id_) ///
+>   || scatter rstd yhat if outliers == 0, ms(oh) legend(off) ytitle(Standard residuals) ms(o)
 
 . graph export "figs/fig-02-05.pdf", replace
 file /Users/chl/cwd/biostats/stata/figs/fig-02-05.pdf saved as PDF format
@@ -281,12 +277,12 @@ Generating DFBETA variable ...
 
 . estimates store m2
 
-. // Note: To reproduce rms::rcs, we would need the following s.pdf:
-. // _pctile height, p(10 50 90)
-. // local k1 = r(r1)
-. // local k2 = r(r2)
-. // local k3 = r(r3)
-. // mkspline height3 = height, cubic knots(`k1' `k2' `k3')
+. * Note: To reproduce rms::rcs, we would need the following s.pdf:
+. * _pctile height, p(10 50 90)
+. * local k1 = r(r1)
+. * local k2 = r(r2)
+. * local k3 = r(r3)
+. * mkspline height3 = height, cubic knots(`k1' `k2' `k3')
 . mkspline height3 = height, cubic
 
 . regress fev height3*
@@ -348,8 +344,8 @@ Note: Test df is degrees of freedom, and P = P > F is sig. level for tests
        _cons |   1.066063   .5171885     2.06   0.040     .0505043    2.081622
 ------------------------------------------------------------------------------
 
-. // or, maybe:
-. // mfp, df(height:4) : regress fev height
+. * or, maybe:
+. * mfp, df(height:4) : regress fev height
 . predict yhat4
 (option xb assumed; fitted values)
 
@@ -379,12 +375,10 @@ Note: Test df is degrees of freedom, and P = P > F is sig. level for tests
 . estimates drop m*
 
 . 
-. twoway scatter fev height, ms(oh) ///
->   || connected yhat1 height,  sort(height) ms(i) lc(ebblue) lp(l) ///
->   || connected yhat2 height, sort(height) ms(i) lc(orange) lp(l) ///
->   || connected yhat3 height, sort(height) ms(i) lc(erose) lp(l) ///
->   || connected yhat4 height, sort(height) ms(i) lc(stone) lp(l) ///
->   ytitle(Fitted values) legend(order(2 3 4 5) position(11) ring(0))
+. twoway scatter fev height, ms(oh) || connected yhat1 height,  sort(height) ms(i) lc(ebblue) lp(l) ///
+>   || connected yhat2 height, sort(height) ms(i) lc(orange) lp(l) || connected yhat3 height, ///
+>   sort(height) ms(i) lc(erose) lp(l) || connected yhat4 height, sort(height) ms(i) lc(stone) ///
+>   lp(l) ytitle(Fitted values) legend(order(2 3 4 5) position(11) ring(0))
 
 . graph export "figs/fig-02-06.pdf", replace
 file /Users/chl/cwd/biostats/stata/figs/fig-02-06.pdf saved as PDF format
@@ -445,7 +439,7 @@ Group variable: ageQ4 (4 quantiles of age)
 ------------------------------
 
 . 
-. // egen fevQ4mean = mean(fev), by(ageQ4)
+. * egen fevQ4mean = mean(fev), by(ageQ4)
 . preserve
 
 . collapse (mean) fev, by(ageQ4)
@@ -519,13 +513,13 @@ Group variable: ageQ4 (4 quantiles of age)
 . gen low = 0
 
 . graph twoway (rarea low high age if age <= 9, sort color(gs14)) ///
->   (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medl
-> arge))) ///
->   (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(med
-> large))) ///
+>   (scatter fev age if smoke == 1, ///
+>     mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medlarge))) ///
+>   (scatter fev age if smoke == 2, ///
+>     mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge))) ///
 >   (lowess fev age if smoke == 1, lc(orange) lp(l)) ///
->   (lowess fev age if smoke == 2, lc(ebblue) lp(l)), ///
->   legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
+>   (lowess fev age if smoke == 2, lc(ebblue) lp(l)), legend(off) xtitle (Age (yr.)) ytitle ///
+>   (FEV (l/g))
 
 . graph export "figs/fig-02-07.pdf", replace
 file /Users/chl/cwd/biostats/stata/figs/fig-02-07.pdf saved as PDF format
@@ -622,11 +616,11 @@ current smoker  |  -.1599594   .0315938    -5.06   0.000    -.2219977   -.097921
 . 
 . graph twoway (lfitci fev age if smoke == 1, lc(orange) acolor(gs14) fcolor(gs14) lp(l)) ///
 >   (lfitci fev age if smoke == 2, lc(ebblue) acolor(gs14) fcolor(gs14) lp(l)) ///
->   (scatter fev age if smoke == 1, mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medl
-> arge))) ///
->   (scatter fev age if smoke == 2, mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(med
-> large))), ///
->   legend(off) xtitle (Age (yr.)) ytitle (FEV (l/g))
+>   (scatter fev age if smoke == 1, ///
+>     mc(orange) ms(oh) text(1.5 14 "current smoker", color(orange) size(medlarge))) ///
+>   (scatter fev age if smoke == 2, ///
+>     mc(ebblue) ms(oh) text(5 8 "non-current smoker", color(ebblue) size(medlarge))), legend(off) ///
+>   xtitle (Age (yr.)) ytitle (FEV (l/g))
 
 . graph export "figs/fig-02-08.pdf", replace
 file /Users/chl/cwd/biostats/stata/figs/fig-02-08.pdf saved as PDF format
@@ -657,6 +651,292 @@ current smoker  |  -.1314576   .0348364    -3.77   0.000    -.1998632   -.063051
                 |
           _cons |  -.1366758   .2136052    -0.64   0.522    -.5561166     .282765
 ---------------------------------------------------------------------------------
+
+. 
+. * FIXME: fig-02-09 missing
+. 
+. * Anorexia data
+. import delimited ../data/anorexia.csv, clear
+(3 vars, 72 obs)
+
+. 
+. describe
+
+Contains data
+ Observations:            72                  
+    Variables:             3                  
+-----------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-----------------------------------------------------------------------------------------------------------
+treat           str4    %9s                   Treat
+prewt           float   %9.0g                 Prewt
+postwt          float   %9.0g                 Postwt
+-----------------------------------------------------------------------------------------------------------
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. 
+. replace prewt = prewt * 0.45
+(72 real changes made)
+
+. replace postwt = postwt * 0.45
+(72 real changes made)
+
+. 
+. encode treat, gen(treat_) label(treat)
+
+. drop treat
+
+. rename treat_ treat
+
+. label list treat
+treat:
+           1 CBT
+           2 Cont
+           3 FT
+
+. fvset base 2 treat
+
+. 
+. summarize prewt postwt, detail
+
+                            Prewt
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         31.5           31.5
+ 5%        33.03         31.725
+10%       34.425         32.535       Obs                  72
+25%        35.82          33.03       Sum of wgt.          72
+
+50%       37.035                      Mean           37.08375
+                        Largest       Std. dev.       2.33211
+75%         38.7         40.455
+90%       39.915          41.31       Variance       5.438738
+95%       40.455          42.39       Skewness      -.0479084
+99%       42.705         42.705       Kurtosis       2.915488
+
+                           Postwt
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%       32.085         32.085
+ 5%        33.03         32.625
+10%        33.93          32.85       Obs                  72
+25%      35.6175          33.03       Sum of wgt.          72
+
+50%      37.8225                      Mean            38.3275
+                        Largest       Std. dev.      3.615828
+75%        41.22         45.135
+90%        43.29          45.18       Variance       13.07421
+95%       45.135          45.72       Skewness       .3724659
+99%        46.62          46.62       Kurtosis       2.247053
+
+. tabulate treat
+
+      Treat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        CBT |         29       40.28       40.28
+       Cont |         26       36.11       76.39
+         FT |         17       23.61      100.00
+------------+-----------------------------------
+      Total |         72      100.00
+
+. 
+. twoway (scatter postwt prewt if treat == 2, ms(O) mcolor(gs5)) ///
+>   (lfit postwt prewt if treat == 2, lpattern(solid) lcolor(gs5)) ///
+>   (scatter postwt prewt if treat == 1, ms(O) mcolor("70 130 180")) ///
+>   (lfit postwt prewt if treat == 1, lpattern(solid) lcolor("70 130 180")) ///
+>   (scatter postwt prewt if treat == 3, ms(O) mcolor(orange)) ///
+>   (lfit postwt prewt if treat == 3, lpattern(solid) lcolor(orange)), legend(off) ///
+>   xtitle("Weight at entry (kg)") ytitle("Weight at discharge (kg)") ///
+>   text(37 40 "Cont", color(gs5)) text(44 42 "CBT", color("70 130 180")) ///
+>   text(47 41 "FT", color(orange))
+
+. 
+. graph export "figs/fig-02-10.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-10.pdf saved as PDF format
+
+. 
+. regress postwt prewt i.treat if treat != 2
+note: 2b.treat identifies no observations in the sample.
+note: 3.treat omitted because of collinearity.
+
+      Source |       SS           df       MS      Number of obs   =        46
+-------------+----------------------------------   F(2, 43)        =      9.84
+       Model |  212.899183         2  106.449591   Prob > F        =    0.0003
+    Residual |  465.280836        43  10.8204846   R-squared       =    0.3139
+-------------+----------------------------------   Adj R-squared   =    0.2820
+       Total |  678.180019        45  15.0706671   Root MSE        =    3.2895
+
+------------------------------------------------------------------------------
+      postwt | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       prewt |   .8712456   .2245128     3.88   0.000     .4184724    1.324019
+             |
+       treat |
+        CBT  |  -1.947288   1.006277    -1.94   0.060    -3.976639    .0820625
+       Cont  |          0  (empty)
+         FT  |          0  (omitted)
+             |
+       _cons |   8.091388   8.446492     0.96   0.343    -8.942586    25.12536
+------------------------------------------------------------------------------
+
+. estimates store m0
+
+. 
+. regress postwt c.prewt##i.treat if treat != 2
+note: 2b.treat identifies no observations in the sample.
+note: 3.treat omitted because of collinearity.
+note: 2b.treat#c.prewt identifies no observations in the sample.
+note: 3.treat#c.prewt omitted because of collinearity.
+
+      Source |       SS           df       MS      Number of obs   =        46
+-------------+----------------------------------   F(3, 42)        =      6.41
+       Model |  213.088856         3  71.0296187   Prob > F        =    0.0011
+    Residual |  465.091162        42  11.0735991   R-squared       =    0.3142
+-------------+----------------------------------   Adj R-squared   =    0.2652
+       Total |  678.180019        45  15.0706671   Root MSE        =    3.3277
+
+-------------------------------------------------------------------------------
+       postwt | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        prewt |    .909226   .3685143     2.47   0.018     .1655342    1.652918
+              |
+        treat |
+         CBT  |   .3408594   17.51298     0.02   0.985    -35.00177    35.68349
+        Cont  |          0  (empty)
+          FT  |          0  (omitted)
+              |
+treat#c.prewt |
+         CBT  |  -.0612443   .4679581    -0.13   0.896    -1.005622    .8831333
+        Cont  |          0  (empty)
+          FT  |          0  (omitted)
+              |
+        _cons |   6.668896   13.82563     0.48   0.632    -21.23235    34.57014
+-------------------------------------------------------------------------------
+
+. estimates store m1
+
+. 
+. lrtest m0 m1, stats
+
+Likelihood-ratio test
+Assumption: m0 nested within m1
+
+ LR chi2(1) =   0.02
+Prob > chi2 = 0.8911
+
+Akaike's information criterion and Bayesian information criterion
+
+-----------------------------------------------------------------------------
+       Model |          N   ll(null)  ll(model)      df        AIC        BIC
+-------------+---------------------------------------------------------------
+          m0 |         46  -127.1589  -118.4932       3   242.9863   248.4723
+          m1 |         46  -127.1589  -118.4838       4   244.9676   252.2821
+-----------------------------------------------------------------------------
+Note: BIC uses N = number of observations. See [R] IC note.
+
+. testparm c.prewt#i.treat
+
+ ( 1)  1.treat#c.prewt = 0
+
+       F(  1,    42) =    0.02
+            Prob > F =    0.8965
+
+. 
+. estimates restore m0
+(results m0 are active now)
+
+. regress
+
+      Source |       SS           df       MS      Number of obs   =        46
+-------------+----------------------------------   F(2, 43)        =      9.84
+       Model |  212.899183         2  106.449591   Prob > F        =    0.0003
+    Residual |  465.280836        43  10.8204846   R-squared       =    0.3139
+-------------+----------------------------------   Adj R-squared   =    0.2820
+       Total |  678.180019        45  15.0706671   Root MSE        =    3.2895
+
+------------------------------------------------------------------------------
+      postwt | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       prewt |   .8712456   .2245128     3.88   0.000     .4184724    1.324019
+             |
+       treat |
+        CBT  |  -1.947288   1.006277    -1.94   0.060    -3.976639    .0820625
+       Cont  |          0  (empty)
+         FT  |          0  (omitted)
+             |
+       _cons |   8.091388   8.446492     0.96   0.343    -8.942586    25.12536
+------------------------------------------------------------------------------
+
+. 
+. * Birthwt data
+. webuse lbw, clear
+(Hosmer & Lemeshow data)
+
+. label drop _all
+
+. 
+. replace lwt = lwt * 0.45
+variable lwt was int now float
+(189 real changes made)
+
+. 
+. label define race 1 "white" 2 "black" 3 "other"
+
+. label values race race
+
+. label define smoke 0 "non-smoker" 1 "smoker"
+
+. label values smoke smoke
+
+. 
+. sort race
+
+. 
+. gen txty = .
+(189 missing values generated)
+
+. gen txtx = .
+(189 missing values generated)
+
+. gen txtl = ""
+(189 missing values generated)
+
+. replace txty = 1500 in 1
+(1 real change made)
+
+. replace txtx = 45 in 1
+(1 real change made)
+
+. replace txtl = "smoker" in 1
+variable txtl was str1 now str6
+(1 real change made)
+
+. replace txty = 4500 in 2
+(1 real change made)
+
+. replace txtx = 90 in 2
+(1 real change made)
+
+. replace txtl = "non-smoker" in 2
+variable txtl was str6 now str10
+(1 real change made)
+
+. 
+. twoway (scatter bwt lwt if smoke == 0, ms(oh) mcolor("70 130 180")) ///
+>   (lfit bwt lwt if smoke == 0, lpattern(solid) lcolor("70 130 180")) ///
+>   (scatter bwt lwt if smoke == 1, ms(oh) mcolor(orange)) ///
+>   (lfit bwt lwt if smoke == 1, lpattern(solid) lcolor(orange)) ///
+>   (scatter txty txtx if race == 1 & _n == 1, ///
+>     msymbol(none) mlabel(txtl) mlabcolor(orange) mlabpos(0)) ///
+>   (scatter txty txtx if race == 1 & _n == 2, ///
+>     msymbol(none) mlabel(txtl) mlabcolor("70 130 180") mlabpos(0)), ///
+>   by(race, cols(3) legend(off) note("")) xtitle("Mother weight (kg)") ytitle("Baby weight (g)")
+
+. 
+. graph export "figs/fig-02-11.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-02-11.pdf saved as PDF format
 
 . 
 . quietly capture log close
