@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand04.log
   log type:  text
- opened on:  18 Dec 2026, 21:00:41
+ opened on:  19 Dec 2026, 21:16:44
 
 . 
 . * fat dataset
@@ -198,9 +198,220 @@ Residual intraclass correlation
 file /Users/chl/cwd/biostats/stata/figs/fig-04-02.pdf saved as PDF format
 
 . 
+. * Sepsis data
+. use "../data/sepsis.dta", clear
+
+. describe
+
+Contains data from ../data/sepsis.dta
+ Observations:           455                  
+    Variables:            23                  2 Sep 2008 10:17
+-----------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-----------------------------------------------------------------------------------------------------------
+id              float   %9.0g                 Patient ID
+treat           float   %9.0g      treatmnt   Treatment
+race            float   %9.0g      race       Race
+apache          float   %9.0g                 Baseline APACHE Score
+o2del           float   %9.0g                 Oxygen Delivery at Baseline (ml/min/m^2)
+fate            float   %9.0g      fate       Mortal Status at 30 Days
+followup        float   %9.0g                 Follow-up (hours)
+temp0           float   %9.0g                 Baseline Temperature (deg. F)
+temp1           float   %9.0g                 Temperature after 2 hours
+temp2           float   %9.0g                 Temperature after 4 hours
+temp3           float   %9.0g                 Temperature after 8 hours
+temp4           float   %9.0g                 Temperature after 12 hours
+temp5           float   %9.0g                 Temperature after 16 hours
+temp6           float   %9.0g                 Temperature after 20 hours
+temp7           float   %9.0g                 Temperature after 24 hours
+temp8           float   %9.0g                 Temperature after 28 hours
+temp9           float   %9.0g                 Temperature after 32 hours
+temp10          float   %9.0g                 Temperature after 36 hours
+temp11          float   %9.0g                 Temperature after 40 hours
+temp12          float   %9.0g                 Temperature after 44 hours
+temp13          float   %9.0g                 Temperature after 72 hours
+temp14          float   %9.0g                 Temperature after 96 hours
+temp15          float   %9.0g                 Temperature after 120 hours
+-----------------------------------------------------------------------------------------------------------
+Sorted by: 
+
+. 
+. by treat, sort: summarize apache temp0 temp1
+
+-----------------------------------------------------------------------------------------------------------
+-> treat = Placebo
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      apache |        230    15.18696    6.922831          0         41
+       temp0 |        231    100.4902    1.913125       93.2      105.8
+       temp1 |        212    100.1601    2.060624      90.68     105.98
+
+-----------------------------------------------------------------------------------------------------------
+-> treat = Ibuprofen
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      apache |        224    15.47768    7.261882          3         37
+       temp0 |        224    100.3615    2.138711      91.58        107
+       temp1 |        208    99.52106    1.854052       92.6      106.7
+
+
+. tab fate treat, col chi2
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+| column percentage |
++-------------------+
+
+    Mortal |
+ Status at |       Treatment
+   30 Days |   Placebo  Ibuprofen |     Total
+-----------+----------------------+----------
+     Alive |       139        140 |       279 
+           |     60.17      62.50 |     61.32 
+-----------+----------------------+----------
+      Dead |        92         84 |       176 
+           |     39.83      37.50 |     38.68 
+-----------+----------------------+----------
+     Total |       231        224 |       455 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   0.2596   Pr = 0.610
+
+. tab race treat, col chi2
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+| column percentage |
++-------------------+
+
+           |       Treatment
+      Race |   Placebo  Ibuprofen |     Total
+-----------+----------------------+----------
+     White |       156        137 |       293 
+           |     67.53      61.16 |     64.40 
+-----------+----------------------+----------
+     Black |        58         72 |       130 
+           |     25.11      32.14 |     28.57 
+-----------+----------------------+----------
+     Other |        17         15 |        32 
+           |      7.36       6.70 |      7.03 
+-----------+----------------------+----------
+     Total |       231        224 |       455 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(2) =   2.7577   Pr = 0.252
+
+. 
+. reshape long temp, i(id) j(time)
+(j = 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              455   ->   7,280       
+Number of variables                  23   ->   9           
+j variable (16 values)                    ->   time
+xij variables:
+                 temp0 temp1 ... temp15   ->   temp
+-----------------------------------------------------------------------------
+
+. 
+. replace temp = (temp - 32) / 1.8
+(6,499 real changes made)
+
+. label variable temp "Température (°C)"
+
+. 
+. gen hour = time * 2
+
+. label variable hour "Durée de suivi (heure)"
+
+. 
+. twoway (line temp hour if !missing(temp) & hour <= 12, connect(L) lcolor(gs13%20)) ///
+>   (line temp hour if time <= 1 & treat == 0 & hour <= 12, ///
+>     connect(L) lpattern(solid) lcolor("70 130 180")) ///
+>   (line temp hour if time <= 1 & treat == 1 & hour <= 12, ///
+>     connect(L) lpattern(solid) lcolor(orange)), xscale(range(0 12)) xlabel(0(2)12) ///
+>   ylabel(31.5(1.5)43) legend(order(2 "Placebo" 3 "Ibuprofen") pos(12) rows(1))
+
+. 
+. graph export "figs/fig-04-03.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-03.pdf saved as PDF format
+
+. 
+. preserve
+
+.     collapse (mean) mean_t=temp (sd) sd_t=temp (count) n=temp, by(treat hour)
+
+.     gen lower = mean_t - invttail(n-1, 0.025) * (sd_t / sqrt(n))
+
+.     gen upper = mean_t + invttail(n-1, 0.025) * (sd_t / sqrt(n))
+
+. 
+.     twoway (rcap lower upper hour if treat == 0 & hour <= 12, lcolor("70 130 180")) ///
+>       (connected mean_t hour if treat == 0 & hour <= 12, ///
+>         lcolor("70 130 180") mcolor("70 130 180") msymbol(circle)) ///
+>       (rcap lower upper hour if treat == 1 & hour <= 12, lcolor(orange)) ///
+>       (connected mean_t hour if treat == 1 & hour <= 12, ///
+>         lpattern(solid) lcolor(orange) mcolor(orange) msymbol(triangle)), xscale(range(0 12)) ///
+>       xlabel(0(2)12) ytitle("Température (°C)") xtitle("Durée de suivi (heure)") legend(off) ///
+>       text(37.6 6.6 "Placebo", color("70 130 180")) text(37.3 6.0 "Ibuprofen", color(orange))
+
+. 
+.     graph export "figs/fig-04-04.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-04.pdf saved as PDF format
+
+. restore
+
+. 
+. stset followup, failure(fate == 1)
+
+Survival-time data settings
+
+         Failure event: fate==1
+Observed time interval: (0, followup]
+     Exit on or before: failure
+
+--------------------------------------------------------------------------
+      7,280  total observations
+          0  exclusions
+--------------------------------------------------------------------------
+      7,280  observations remaining, representing
+      2,816  failures in single-record/single-failure data
+  3,877,200  total analysis time at risk and under observation
+                                                At risk from t =         0
+                                     Earliest observed entry t =         0
+                                          Last observed exit t =       720
+
+. 
+. * NOTE: survival::survfit defaults to conf.type = "log" which produces larger CIs while Stata
+. * defaults to the log-log transformation (Kalbfleisch–Prentice)
+. sts graph, by(treat) ci plot1opts(lcolor("70 130 180")) ///
+>   ci1opts(color("70 130 180"%25) lwidth(none)) plot2opts(lcolor(orange)) ///
+>   ci2opts(color(orange%25) lwidth(none)) ///
+>   ylabel(0.6 "60%" 0.7 "70%" 0.8 "80%" 0.9 "90%" 1 "100%", angle(0) grid glcolor(gs14)) ///
+>   xlabel(0(200)600, grid glcolor(gs14)) xtitle("Followup time (hr.)") ///
+>   ytitle("Probability survival") title("") ///
+>   legend(order(5 "Placebo" 6 "Ibuprofen") ring(0) pos(1) cols(1) region(lstyle(none) ///
+>     fcolor(none))) graphregion(color(white)) plotregion(color(white))
+
+        Failure _d: fate==1
+  Analysis time _t: followup
+
+. 
+. graph export "figs/fig-04-05.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-05.pdf saved as PDF format
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand04.log
   log type:  text
- closed on:  18 Dec 2026, 21:00:41
+ closed on:  19 Dec 2026, 21:16:46
 -----------------------------------------------------------------------------------------------------------

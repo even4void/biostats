@@ -41,7 +41,72 @@ twoway (line yhat op, connect(L) lcolor(gs10)) ///
 
 graph export "figs/fig-04-02.pdf", as(pdf) replace
 
+* Sepsis data
+use "../data/sepsis.dta", clear
+describe
+
+by treat, sort: summarize apache temp0 temp1
+tab fate treat, col chi2
+tab race treat, col chi2
+
+reshape long temp, i(id) j(time)
+
+replace temp = (temp - 32) / 1.8
+label variable temp "Température (°C)"
+
+gen hour = time * 2
+label variable hour "Durée de suivi (heure)"
+
+twoway (line temp hour if !missing(temp) & hour <= 12, connect(L) lcolor(gs13%20)) ///
+  (line temp hour if time <= 1 & treat == 0 & hour <= 12, ///
+    connect(L) lpattern(solid) lcolor("70 130 180")) ///
+  (line temp hour if time <= 1 & treat == 1 & hour <= 12, ///
+    connect(L) lpattern(solid) lcolor(orange)), xscale(range(0 12)) xlabel(0(2)12) ///
+  ylabel(31.5(1.5)43) legend(order(2 "Placebo" 3 "Ibuprofen") pos(12) rows(1))
+
+graph export "figs/fig-04-03.pdf", as(pdf) replace
+
+preserve
+    collapse (mean) mean_t=temp (sd) sd_t=temp (count) n=temp, by(treat hour)
+    gen lower = mean_t - invttail(n-1, 0.025) * (sd_t / sqrt(n))
+    gen upper = mean_t + invttail(n-1, 0.025) * (sd_t / sqrt(n))
+
+    twoway (rcap lower upper hour if treat == 0 & hour <= 12, lcolor("70 130 180")) ///
+      (connected mean_t hour if treat == 0 & hour <= 12, ///
+        lcolor("70 130 180") mcolor("70 130 180") msymbol(circle)) ///
+      (rcap lower upper hour if treat == 1 & hour <= 12, lcolor(orange)) ///
+      (connected mean_t hour if treat == 1 & hour <= 12, ///
+        lpattern(solid) lcolor(orange) mcolor(orange) msymbol(triangle)), xscale(range(0 12)) ///
+      xlabel(0(2)12) ytitle("Température (°C)") xtitle("Durée de suivi (heure)") legend(off) ///
+      text(37.6 6.6 "Placebo", color("70 130 180")) text(37.3 6.0 "Ibuprofen", color(orange))
+
+    graph export "figs/fig-04-04.pdf", as(pdf) replace
+restore
+
+stset followup, failure(fate == 1)
+
+* NOTE: survival::survfit defaults to conf.type = "log" which produces larger CIs while Stata
+* defaults to the log-log transformation (Kalbfleisch–Prentice)
+sts graph, by(treat) ci plot1opts(lcolor("70 130 180")) ///
+  ci1opts(color("70 130 180"%25) lwidth(none)) plot2opts(lcolor(orange)) ///
+  ci2opts(color(orange%25) lwidth(none)) ///
+  ylabel(0.6 "60%" 0.7 "70%" 0.8 "80%" 0.9 "90%" 1 "100%", angle(0) grid glcolor(gs14)) ///
+  xlabel(0(200)600, grid glcolor(gs14)) xtitle("Followup time (hr.)") ///
+  ytitle("Probability survival") title("") ///
+  legend(order(5 "Placebo" 6 "Ibuprofen") ring(0) pos(1) cols(1) region(lstyle(none) ///
+    fcolor(none))) graphregion(color(white)) plotregion(color(white))
+
+graph export "figs/fig-04-05.pdf", as(pdf) replace
+
 log close
+
+
+
+
+
+
+
+
 
 
 
