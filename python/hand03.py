@@ -7,6 +7,7 @@ from plotnine import *
 from rdatasets import data
 from statsmodels.formula.api import glm
 from tableone import TableOne
+from scipy.stats import chi2
 
 theme_set(theme_minimal())
 pd.set_option("display.precision", 3)
@@ -121,5 +122,47 @@ p.save("figs/fig-03-03.pdf", width=8, height=6)
 print("\nType II Wald ANOVA for Logistic Model:")
 anova_res = m.wald_test_terms(scalar=True)
 print(anova_res.summary_frame())
+
+pp = pd.MultiIndex.from_product(
+    [np.arange(40, 101), birthwt["smoke"].cat.categories], names=["lwt", "smoke"]
+).to_frame(index=False)
+pp["race"] = pd.Categorical(
+    ["white"] * len(pp), categories=birthwt["race"].cat.categories
+)
+pp["ui"] = 1
+
+# NOTE: GLMResults defaults to the response scale, not linear predictor scale
+# ps = m.get_prediction(pp)
+# pp["yhat"] = ps.predicted_mean
+ps = m.get_prediction(pp, which="linear")
+pp["yhat"] = ps.predicted
+ci = ps.conf_int()
+pp["lower"] = ci[:, 0]
+pp["upper"] = ci[:, 1]
+
+aov = anova_res.summary_frame()
+pval = "\n".join(
+        [f"χ²(1) = {row['chi2']:.1f} P = {row['P>chi2']:.3f}" for idx, row in aov.iterrows() if idx == "lwt"]
+)
+
+# NOTE: p-value for the whole model
+# chi2_stat = m.null_deviance - m.deviance
+# df_model = int(m.df_model)
+# p_val = chi2.sf(chi2_stat, df_model)
+# pval = f"χ²({df_model}) = {chi2_stat:.1f}, P = {p_val:.3f}"
+
+p = (
+    ggplot(pp, aes(x="lwt", y="yhat", color="smoke", fill="smoke"))
+    + geom_ribbon(aes(ymin="lower", ymax="upper"), alpha=0.25, color="none")
+    + geom_line(size=1)
+    + scale_color_manual(values={"non-smoker": "#000000", "smoker": "#E69F00"})
+    + scale_fill_manual(values={"non-smoker": "#7F7F7F", "smoker": "#7F7F7F"})
+    + annotate("text", x=65, y=-3.5, label=pval, size=8, ha="left")
+    + labs(
+        x="Mother weight (kg)", y="log odds", subtitle="Adjusted to race=white, ui=1"
+    )
+)
+
+p.save("figs/fig-03-04.pdf", width=8, height=6)
 
 sys.stdout = orig_stdout
