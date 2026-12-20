@@ -98,7 +98,92 @@ sts graph, by(treat) ci plot1opts(lcolor("70 130 180")) ///
 
 graph export "figs/fig-04-05.pdf", as(pdf) replace
 
+clear all
+use "../data/sepsis.dta"
+
+keep id treat temp0-temp6
+
+reshape long temp, i(id) j(time)
+replace temp = (temp - 32) / 1.8
+
+bysort id: egen n_obs = count(temp)
+keep if n_obs == 7
+
+* Confirm 328 unique patients (2,296 rows)
+* egen tag = tag(id)
+* count if tag == 1
+
+* Model 1: Random intercept
+mixed temp c.time##i.treat || id:, mle
+est store m1
+predict yhat1, fitted
+
+* Model 2: Random intercept + random slope (unstructured covariance)
+mixed temp c.time##i.treat || id: time, cov(unstructured) mle
+est store m2
+predict yhat2, fitted
+
+* Model 3: Random intercept + random slope (independent/diagonal covariance)
+mixed temp c.time##i.treat || id: time, cov(independent) mle
+est store m3
+
+* Model 4: Random slope only (no random intercept)
+mixed temp c.time##i.treat || id: time, noconstant mle
+est store m4
+
+esttab m1 m2 m3, se scalars(ll aic bic)
+lrtest m1 m3
+lrtest m3 m2
+
+gen hour = time * 2
+
+twoway (line yhat1 hour if treat == 0 & hour <= 12, connect(L) lcolor("70 130 180")) ///
+  (line yhat1 hour if treat == 1 & hour <= 12, connect(L) lcolor(orange%20)), xlabel(0(2)12) ///
+  ylabel(33(1)41) yscale(range(33 41)) xtitle("Durée de suivi (heure)") ///
+  ytitle("Température (°C)") text(40 10 "Placebo", color("70 130 180")) ///
+  text(35 8 "Ibuprofen", color(orange)) caption("Model 1") legend(off) name(p1, replace)
+
+twoway (line yhat2 hour if treat == 0 & hour <= 12, connect(L) lcolor("70 130 180")) ///
+  (line yhat2 hour if treat == 1 & hour <= 12, connect(L) lcolor(orange%20)), xlabel(0(2)12) ///
+  ylabel(33(1)41) yscale(range(33 41)) xtitle("Durée de suivi (heure)") ///
+  ytitle("Température (°C)") caption("Model 2") legend(off) name(p2, replace)
+
+graph combine p1 p2
+
+graph export "figs/fig-04-06.pdf", as(pdf) replace
+
+xtset id time
+xtgee temp c.time##i.treat, family(gaussian) link(identity) corr(exchangeable) scale(1)
+matrix list e(V)
+
+xtgee temp c.time##i.treat, family(gaussian) link(identity) corr(exchangeable) scale(1) ///
+  vce(conventional)
+matrix list e(V)
+
+predict yhat3, mu
+
+twoway (line yhat3 hour if treat == 0, connect(L) lcolor("70 130 180")) ///
+  (line yhat3 hour if treat == 1, connect(L) lcolor(orange)), xlabel(0(2)12) ylabel(36(.5)39) ///
+  xtitle("Durée de suivi (heure)") ytitle("Température (°C)") ///
+  text(38 6 "Placebo", color("70 130 180")) text(37.3 2 "Ibuprofen", color(orange)) ///
+  caption("Model GEE") legend(off)
+
+graph export "figs/fig-04-07.pdf", as(pdf) replace
+
+* Ohio data
+import delimited ../data/ohio.csv, clear
+describe
+
+replace age = age + 9
+
+table age smoke, contents(mean resp n resp) format(%9.3f)
+
 log close
+
+
+
+
+
 
 
 

@@ -2,7 +2,7 @@
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand04.log
   log type:  text
- opened on:  19 Dec 2026, 21:16:44
+ opened on:  20 Dec 2026, 16:38:12
 
 . 
 . * fat dataset
@@ -409,9 +409,489 @@ Observed time interval: (0, followup]
 file /Users/chl/cwd/biostats/stata/figs/fig-04-05.pdf saved as PDF format
 
 . 
+. clear all
+
+. use "../data/sepsis.dta"
+
+. 
+. keep id treat temp0-temp6
+
+. 
+. reshape long temp, i(id) j(time)
+(j = 0 1 2 3 4 5 6)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              455   ->   3,185       
+Number of variables                   9   ->   4           
+j variable (7 values)                     ->   time
+xij variables:
+                  temp0 temp1 ... temp6   ->   temp
+-----------------------------------------------------------------------------
+
+. replace temp = (temp - 32) / 1.8
+(2,970 real changes made)
+
+. 
+. bysort id: egen n_obs = count(temp)
+
+. keep if n_obs == 7
+(889 observations deleted)
+
+. 
+. * Confirm 328 unique patients (2,296 rows)
+. * egen tag = tag(id)
+. * count if tag == 1
+. 
+. * Model 1: Random intercept
+. mixed temp c.time##i.treat || id:, mle
+
+Performing EM optimization: 
+
+Performing gradient-based optimization: 
+
+Iteration 0:  Log likelihood = -2503.8707  
+Iteration 1:  Log likelihood = -2503.8707  
+
+Computing standard errors:
+
+Mixed-effects ML regression                          Number of obs    =  2,296
+Group variable: id                                   Number of groups =    328
+                                                     Obs per group:
+                                                                  min =      7
+                                                                  avg =    7.0
+                                                                  max =      7
+                                                     Wald chi2(3)     = 469.31
+Log likelihood = -2503.8707                          Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------
+        temp | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        time |  -.0717834    .008578    -8.37   0.000     -.088596   -.0549707
+             |
+       treat |
+  Ibuprofen  |  -.2343351   .1043797    -2.25   0.025    -.4389156   -.0297546
+             |
+treat#c.time |
+  Ibuprofen  |  -.0992635   .0123594    -8.03   0.000    -.1234874   -.0750396
+             |
+       _cons |   37.99699   .0724449   524.50   0.000       37.855    38.13898
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+id: Identity                 |
+                  var(_cons) |   .7295874   .0608993      .6194794    .8592664
+-----------------------------+------------------------------------------------
+               var(Residual) |   .3502528   .0111656      .3290381    .3728352
+------------------------------------------------------------------------------
+LR test vs. linear model: chibar2(01) = 1684.39       Prob >= chibar2 = 0.0000
+
+. est store m1
+
+. predict yhat1, fitted
+
+. 
+. * Model 2: Random intercept + random slope (unstructured covariance)
+. mixed temp c.time##i.treat || id: time, cov(unstructured) mle
+
+Performing EM optimization: 
+
+Performing gradient-based optimization: 
+
+Iteration 0:  Log likelihood = -2331.5922  
+Iteration 1:  Log likelihood = -2331.5922  
+
+Computing standard errors:
+
+Mixed-effects ML regression                          Number of obs    =  2,296
+Group variable: id                                   Number of groups =    328
+                                                     Obs per group:
+                                                                  min =      7
+                                                                  avg =    7.0
+                                                                  max =      7
+                                                     Wald chi2(3)     = 196.26
+Log likelihood = -2331.5922                          Prob > chi2      = 0.0000
+
+---------------------------------------------------------------------------------
+           temp | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+           time |  -.0717834   .0140146    -5.12   0.000    -.0992514   -.0443153
+                |
+          treat |
+     Ibuprofen  |  -.2343351   .1165428    -2.01   0.044    -.4627548   -.0059155
+                |
+   treat#c.time |
+     Ibuprofen  |  -.0992635   .0201924    -4.92   0.000    -.1388399   -.0596871
+                |
+          _cons |   37.99699   .0808867   469.76   0.000     37.83846    38.15553
+---------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+id: Unstructured             |
+                   var(time) |   .0250565   .0026235      .0204079     .030764
+                  var(_cons) |   1.003923   .0869346      .8472094    1.189625
+             cov(time,_cons) |  -.0805233   .0121628     -.1043619   -.0566846
+-----------------------------+------------------------------------------------
+               var(Residual) |   .2333226    .008148      .2178871    .2498515
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 2028.94               Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. est store m2
+
+. predict yhat2, fitted
+
+. 
+. * Model 3: Random intercept + random slope (independent/diagonal covariance)
+. mixed temp c.time##i.treat || id: time, cov(independent) mle
+
+Performing EM optimization: 
+
+Performing gradient-based optimization: 
+
+Iteration 0:  Log likelihood =  -2366.448  
+Iteration 1:  Log likelihood =  -2366.448  
+
+Computing standard errors:
+
+Mixed-effects ML regression                          Number of obs    =  2,296
+Group variable: id                                   Number of groups =    328
+                                                     Obs per group:
+                                                                  min =      7
+                                                                  avg =    7.0
+                                                                  max =      7
+                                                     Wald chi2(3)     = 196.71
+Log likelihood =  -2366.448                          Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------
+        temp | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        time |  -.0717834   .0131228    -5.47   0.000    -.0975035   -.0460632
+             |
+       treat |
+  Ibuprofen  |  -.2343351   .1091266    -2.15   0.032    -.4482193    -.020451
+             |
+treat#c.time |
+  Ibuprofen  |  -.0992635   .0189075    -5.25   0.000    -.1363215   -.0622055
+             |
+       _cons |   37.99699   .0757394   501.68   0.000     37.84855    38.14544
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+id: Independent              |
+                   var(time) |   .0207012   .0022857      .0166729    .0257029
+                  var(_cons) |   .8637377   .0752579      .7281423    1.024584
+-----------------------------+------------------------------------------------
+               var(Residual) |   .2400704   .0086083      .2237776    .2575494
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(2) = 1959.23               Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. est store m3
+
+. 
+. * Model 4: Random slope only (no random intercept)
+. mixed temp c.time##i.treat || id: time, noconstant mle
+
+Performing EM optimization: 
+
+Performing gradient-based optimization: 
+
+Iteration 0:  Log likelihood = -2972.0673  
+Iteration 1:  Log likelihood = -2972.0673  
+
+Computing standard errors:
+
+Mixed-effects ML regression                          Number of obs    =  2,296
+Group variable: id                                   Number of groups =    328
+                                                     Obs per group:
+                                                                  min =      7
+                                                                  avg =    7.0
+                                                                  max =      7
+                                                     Wald chi2(3)     = 140.22
+Log likelihood = -2972.0673                          Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------
+        temp | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        time |  -.0717834   .0185661    -3.87   0.000    -.1081722   -.0353945
+             |
+       treat |
+  Ibuprofen  |  -.2343351   .0580179    -4.04   0.000    -.3480481   -.1206221
+             |
+treat#c.time |
+  Ibuprofen  |  -.0992635   .0267503    -3.71   0.000    -.1516931    -.046834
+             |
+       _cons |   37.99699   .0402674   943.62   0.000     37.91807    38.07592
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+id: Identity                 |
+                   var(time) |    .037395   .0034358      .0312324    .0447735
+-----------------------------+------------------------------------------------
+               var(Residual) |   .5937052   .0189266      .5577448    .6319841
+------------------------------------------------------------------------------
+LR test vs. linear model: chibar2(01) = 747.99        Prob >= chibar2 = 0.0000
+
+. est store m4
+
+. 
+. esttab m1 m2 m3, se scalars(ll aic bic)
+
+------------------------------------------------------------
+                      (1)             (2)             (3)   
+                     temp            temp            temp   
+------------------------------------------------------------
+temp                                                        
+time              -0.0718***      -0.0718***      -0.0718***
+                (0.00858)        (0.0140)        (0.0131)   
+
+0.treat                 0               0               0   
+                      (.)             (.)             (.)   
+
+1.treat            -0.234*         -0.234*         -0.234*  
+                  (0.104)         (0.117)         (0.109)   
+
+0.treat#c.~e            0               0               0   
+                      (.)             (.)             (.)   
+
+1.treat#c.~e      -0.0993***      -0.0993***      -0.0993***
+                 (0.0124)        (0.0202)        (0.0189)   
+
+_cons               38.00***        38.00***        38.00***
+                 (0.0724)        (0.0809)        (0.0757)   
+------------------------------------------------------------
+lns1_1_1                                                    
+_cons              -0.158***       -1.843***       -1.939***
+                 (0.0417)        (0.0524)        (0.0552)   
+------------------------------------------------------------
+lnsig_e                                                     
+_cons              -0.525***       -0.728***       -0.713***
+                 (0.0159)        (0.0175)        (0.0179)   
+------------------------------------------------------------
+lns1_1_2                                                    
+_cons                             0.00196         -0.0732   
+                                 (0.0433)        (0.0436)   
+------------------------------------------------------------
+atr1_1_1_2                                                  
+_cons                              -0.560***                
+                                 (0.0654)                   
+------------------------------------------------------------
+N                    2296            2296            2296   
+ll                -2503.9         -2331.6         -2366.4   
+aic                5019.7          4679.2          4746.9   
+bic                5054.2          4725.1          4787.1   
+------------------------------------------------------------
+Standard errors in parentheses
+* p<0.05, ** p<0.01, *** p<0.001
+
+. lrtest m1 m3
+
+Likelihood-ratio test
+Assumption: m1 nested within m3
+
+ LR chi2(1) = 274.85
+Prob > chi2 = 0.0000
+
+Note: The reported degrees of freedom assumes the null hypothesis is not on the boundary of the parameter
+      space. If this is not true, then the reported test is conservative.
+
+. lrtest m3 m2
+
+Likelihood-ratio test
+Assumption: m3 nested within m2
+
+ LR chi2(1) =  69.71
+Prob > chi2 = 0.0000
+
+. 
+. gen hour = time * 2
+
+. 
+. twoway (line yhat1 hour if treat == 0 & hour <= 12, connect(L) lcolor("70 130 180")) ///
+>   (line yhat1 hour if treat == 1 & hour <= 12, connect(L) lcolor(orange%20)), xlabel(0(2)12) ///
+>   ylabel(33(1)41) yscale(range(33 41)) xtitle("Durée de suivi (heure)") ///
+>   ytitle("Température (°C)") text(40 10 "Placebo", color("70 130 180")) ///
+>   text(35 8 "Ibuprofen", color(orange)) caption("Model 1") legend(off) name(p1, replace)
+
+. 
+. twoway (line yhat2 hour if treat == 0 & hour <= 12, connect(L) lcolor("70 130 180")) ///
+>   (line yhat2 hour if treat == 1 & hour <= 12, connect(L) lcolor(orange%20)), xlabel(0(2)12) ///
+>   ylabel(33(1)41) yscale(range(33 41)) xtitle("Durée de suivi (heure)") ///
+>   ytitle("Température (°C)") caption("Model 2") legend(off) name(p2, replace)
+
+. 
+. graph combine p1 p2
+
+. 
+. graph export "figs/fig-04-06.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-06.pdf saved as PDF format
+
+. 
+. xtset id time
+
+Panel variable: id (strongly balanced)
+ Time variable: time, 0 to 6
+         Delta: 1 unit
+
+. xtgee temp c.time##i.treat, family(gaussian) link(identity) corr(exchangeable) scale(1)
+
+Iteration 1:  Tolerance = 1.339e-12
+
+GEE population-averaged model                        Number of obs    =  2,296
+Group variable: id                                   Number of groups =    328
+Family: Gaussian                                     Obs per group:  
+Link:   Identity                                                  min =      7
+Correlation: exchangeable                                         avg =    7.0
+                                                                  max =      7
+                                                     Wald chi2(3)     = 506.78
+Scale parameter = 1                                  Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------
+        temp | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        time |  -.0717834   .0082548    -8.70   0.000    -.0879625   -.0556042
+             |
+       treat |
+  Ibuprofen  |  -.2343351   .1004469    -2.33   0.020    -.4312074   -.0374629
+             |
+treat#c.time |
+  Ibuprofen  |  -.0992635   .0118937    -8.35   0.000    -.1225747   -.0759523
+             |
+       _cons |   37.99699   .0697153   545.03   0.000     37.86035    38.13363
+------------------------------------------------------------------------------
+
+. matrix list e(V)
+
+symmetric e(V)[6,6]
+                              0b.          1.   0b.treat#    1.treat#            
+                time       treat       treat     co.time      c.time       _cons
+    time   .00006814
+0b.treat           0           0
+ 1.treat   .00020443           0   .01008958
+0b.treat#
+ co.time           0           0           0           0
+ 1.treat#
+  c.time  -.00006814           0  -.00042438           0   .00014146
+   _cons  -.00020443           0  -.00486022           0   .00020443   .00486022
+
+. 
+. xtgee temp c.time##i.treat, family(gaussian) link(identity) corr(exchangeable) scale(1) ///
+>   vce(conventional)
+
+Iteration 1:  Tolerance = 1.339e-12
+
+GEE population-averaged model                        Number of obs    =  2,296
+Group variable: id                                   Number of groups =    328
+Family: Gaussian                                     Obs per group:  
+Link:   Identity                                                  min =      7
+Correlation: exchangeable                                         avg =    7.0
+                                                                  max =      7
+                                                     Wald chi2(3)     = 506.78
+Scale parameter = 1                                  Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------
+        temp | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+        time |  -.0717834   .0082548    -8.70   0.000    -.0879625   -.0556042
+             |
+       treat |
+  Ibuprofen  |  -.2343351   .1004469    -2.33   0.020    -.4312074   -.0374629
+             |
+treat#c.time |
+  Ibuprofen  |  -.0992635   .0118937    -8.35   0.000    -.1225747   -.0759523
+             |
+       _cons |   37.99699   .0697153   545.03   0.000     37.86035    38.13363
+------------------------------------------------------------------------------
+
+. matrix list e(V)
+
+symmetric e(V)[6,6]
+                              0b.          1.   0b.treat#    1.treat#            
+                time       treat       treat     co.time      c.time       _cons
+    time   .00006814
+0b.treat           0           0
+ 1.treat   .00020443           0   .01008958
+0b.treat#
+ co.time           0           0           0           0
+ 1.treat#
+  c.time  -.00006814           0  -.00042438           0   .00014146
+   _cons  -.00020443           0  -.00486022           0   .00020443   .00486022
+
+. 
+. predict yhat3, mu
+
+. 
+. twoway (line yhat3 hour if treat == 0, connect(L) lcolor("70 130 180")) ///
+>   (line yhat3 hour if treat == 1, connect(L) lcolor(orange)), xlabel(0(2)12) ylabel(36(.5)39) ///
+>   xtitle("Durée de suivi (heure)") ytitle("Température (°C)") ///
+>   text(38 6 "Placebo", color("70 130 180")) text(37.3 2 "Ibuprofen", color(orange)) ///
+>   caption("Model GEE") legend(off)
+
+. 
+. graph export "figs/fig-04-07.pdf", as(pdf) replace
+file /Users/chl/cwd/biostats/stata/figs/fig-04-07.pdf saved as PDF format
+
+. 
+. * Ohio data
+. import delimited ../data/ohio.csv, clear
+(4 vars, 2,148 obs)
+
+. describe
+
+Contains data
+ Observations:         2,148                  
+    Variables:             4                  
+-----------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-----------------------------------------------------------------------------------------------------------
+resp            byte    %8.0g                 
+id              int     %8.0g                 
+age             byte    %8.0g                 
+smoke           byte    %8.0g                 
+-----------------------------------------------------------------------------------------------------------
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. 
+. replace age = age + 9
+(2,148 real changes made)
+
+. 
+. table age smoke, contents(mean resp n resp) format(%9.3f)
+
+------------------------
+          |    smoke    
+      age |     0      1
+----------+-------------
+        7 | 0.160  0.166
+          |   350    187
+          | 
+        8 | 0.149  0.209
+          |   350    187
+          | 
+        9 | 0.143  0.187
+          |   350    187
+          | 
+       10 | 0.106  0.139
+          |   350    187
+------------------------
+
+. 
 . log close
       name:  <unnamed>
        log:  /Users/chl/cwd/biostats/stata/hand04.log
   log type:  text
- closed on:  19 Dec 2026, 21:16:46
+ closed on:  20 Dec 2026, 16:38:16
 -----------------------------------------------------------------------------------------------------------
