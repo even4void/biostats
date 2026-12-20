@@ -3,74 +3,8 @@
 Dep. Variable:                    fev   R-squared:                       0.754
 Model:                            OLS   Adj. R-squared:                  0.753
 Method:                 Least Squares   F-statistic:                     1995.
-Date:                Sat, 12 Dec 2026   Prob (F-statistic):          1.57e-200
-Time:                        20:18:17   Log-Likelihood:                -376.05
-No. Observations:                 654   AIC:                             756.1
-Df Residuals:                     652   BIC:                             765.1
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-Intercept     -5.4327      0.181    -29.939      0.000      -5.789      -5.076
-height         0.0520      0.001     44.662      0.000       0.050       0.054
-==============================================================================
-Omnibus:                       37.490   Durbin-Watson:                   1.608
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               91.349
-Skew:                           0.284   Prob(JB):                     1.46e-20
-Kurtosis:                       4.740   Cond. No.                     1.68e+03
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 1.68e+03. This might indicate that there are
-strong multicollinearity or other numerical problems.
-   dfb_Intercept  dfb_height   cooks_d  standard_resid  hat_diag  dffits_internal  student_resid    dffits
-0      -0.033804    0.030093  0.001309       -1.057161  0.002337        -0.051169      -1.057256 -0.051174
-1       0.185506   -0.203300  0.036133       -4.581471  0.003431        -0.268825      -4.653474 -0.273050
-2      -0.008109    0.007541  0.000049       -0.165262  0.003607        -0.009943      -0.165138 -0.009936
-3      -0.013031    0.012286  0.000113       -0.219538  0.004651        -0.015007      -0.219378 -0.014996
-4      -0.014213    0.012653  0.000232       -0.444809  0.002337        -0.021530      -0.444535 -0.021517
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.754
-Model:                            OLS   Adj. R-squared:                  0.753
-Method:                 Least Squares   F-statistic:                     1995.
-Date:                Sat, 12 Dec 2026   Prob (F-statistic):          1.57e-200
-Time:                        20:20:43   Log-Likelihood:                -376.05
-No. Observations:                 654   AIC:                             756.1
-Df Residuals:                     652   BIC:                             765.1
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-Intercept     -5.4327      0.181    -29.939      0.000      -5.789      -5.076
-height         0.0520      0.001     44.662      0.000       0.050       0.054
-==============================================================================
-Omnibus:                       37.490   Durbin-Watson:                   1.608
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               91.349
-Skew:                           0.284   Prob(JB):                     1.46e-20
-Kurtosis:                       4.740   Cond. No.                     1.68e+03
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 1.68e+03. This might indicate that there are
-strong multicollinearity or other numerical problems.
-   dfb_Intercept  dfb_height   cooks_d  standard_resid  hat_diag  dffits_internal  student_resid    dffits
-0      -0.033804    0.030093  0.001309       -1.057161  0.002337        -0.051169      -1.057256 -0.051174
-1       0.185506   -0.203300  0.036133       -4.581471  0.003431        -0.268825      -4.653474 -0.273050
-2      -0.008109    0.007541  0.000049       -0.165262  0.003607        -0.009943      -0.165138 -0.009936
-3      -0.013031    0.012286  0.000113       -0.219538  0.004651        -0.015007      -0.219378 -0.014996
-4      -0.014213    0.012653  0.000232       -0.444809  0.002337        -0.021530      -0.444535 -0.021517
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.754
-Model:                            OLS   Adj. R-squared:                  0.753
-Method:                 Least Squares   F-statistic:                     1995.
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          1.57e-200
-Time:                        16:23:59   Log-Likelihood:                -376.05
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):          1.57e-200
+Time:                        20:27:56   Log-Likelihood:                -376.05
 No. Observations:                 654   AIC:                             756.1
 Df Residuals:                     652   BIC:                             765.1
 Df Model:                           1                                         
@@ -103,8 +37,8 @@ Selected FP2 powers: (2.0, 3.0)
 Dep. Variable:                      y   R-squared:                       0.774
 Model:                            OLS   Adj. R-squared:                  0.773
 Method:                 Least Squares   F-statistic:                     1116.
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          4.55e-211
-Time:                        16:24:00   Log-Likelihood:                -347.63
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):          4.55e-211
+Time:                        20:27:56   Log-Likelihood:                -347.63
 No. Observations:                 654   AIC:                             701.3
 Df Residuals:                     651   BIC:                             714.7
 Df Model:                           2                                         
@@ -132,8 +66,8 @@ Index(['current smoker', 'non-current smoker'], dtype='object')
 Dep. Variable:                    fev   R-squared:                       0.060
 Model:                            OLS   Adj. R-squared:                  0.059
 Method:                 Least Squares   F-statistic:                     41.79
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):           1.99e-10
-Time:                        16:24:00   Log-Likelihood:                -813.88
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):           1.99e-10
+Time:                        20:27:56   Log-Likelihood:                -813.88
 No. Observations:                 654   AIC:                             1632.
 Df Residuals:                     652   BIC:                             1641.
 Df Model:                           1                                         
@@ -168,8 +102,8 @@ Differences from first quartile:
 Dep. Variable:                    fev   R-squared:                       0.556
 Model:                            OLS   Adj. R-squared:                  0.554
 Method:                 Least Squares   F-statistic:                     271.5
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          3.37e-114
-Time:                        16:24:00   Log-Likelihood:                -568.57
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):          3.37e-114
+Time:                        20:27:56   Log-Likelihood:                -568.57
 No. Observations:                 654   AIC:                             1145.
 Df Residuals:                     650   BIC:                             1163.
 Df Model:                           3                                         
@@ -215,8 +149,8 @@ Standard errors in parentheses.
 Dep. Variable:                    fev   R-squared:                       0.594
 Model:                            OLS   Adj. R-squared:                  0.592
 Method:                 Least Squares   F-statistic:                     317.2
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          8.05e-127
-Time:                        16:24:00   Log-Likelihood:                -539.29
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):          8.05e-127
+Time:                        20:27:57   Log-Likelihood:                -539.29
 No. Observations:                 654   AIC:                             1087.
 Df Residuals:                     650   BIC:                             1105.
 Df Model:                           3                                         
@@ -242,452 +176,8 @@ Notes:
 Dep. Variable:                    fev   R-squared:                       0.792
 Model:                            OLS   Adj. R-squared:                  0.790
 Method:                 Least Squares   F-statistic:                     492.2
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          6.97e-218
-Time:                        16:24:00   Log-Likelihood:                -321.42
-No. Observations:                 654   AIC:                             654.8
-Df Residuals:                     648   BIC:                             681.7
-Df Model:                           5                                         
-Covariance Type:            nonrobust                                         
-===================================================================================================
-                                      coef    std err          t      P>|t|      [0.025      0.975]
----------------------------------------------------------------------------------------------------
-Intercept                           8.1337      1.538      5.289      0.000       5.114      11.153
-smoke[T.non-current smoker]        -0.1479      0.317     -0.467      0.641      -0.770       0.474
-age                                 0.0480      0.022      2.192      0.029       0.005       0.091
-age:smoke[T.non-current smoker]     0.0226      0.024      0.956      0.340      -0.024       0.069
-height                             -0.1224      0.019     -6.356      0.000      -0.160      -0.085
-I(height ** 2)                      0.0005   6.19e-05      8.616      0.000       0.000       0.001
-==============================================================================
-Omnibus:                       27.945   Durbin-Watson:                   1.641
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               78.284
-Skew:                           0.003   Prob(JB):                     1.00e-17
-Kurtosis:                       4.695   Cond. No.                     2.45e+06
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 2.45e+06. This might indicate that there are
-strong multicollinearity or other numerical problems.
-   age           smoke  height       fit    se.fit
-0    9  current smoker     120  1.558399  0.151529
-1    9  current smoker     130  1.667333  0.129883
-2    9  current smoker     140  1.882868  0.118803
-3    9  current smoker     150  2.205005  0.113439
-4    9  current smoker     160  2.633742  0.110570
-    age  height           smoke      yhat     lower     upper
-0    18     160  current smoker  3.066116  2.663770  3.468462
-1    18     162  current smoker  3.164656  2.765081  3.564231
-2    18     164  current smoker  3.267459  2.870364  3.664555
-3    18     166  current smoker  3.374527  2.979518  3.769536
-4    18     168  current smoker  3.485859  3.092419  3.879299
-5    18     170  current smoker  3.601455  3.208915  3.993994
-6    18     172  current smoker  3.721314  3.328835  4.113794
-7    18     174  current smoker  3.845438  3.451987  4.238890
-8    18     176  current smoker  3.973826  3.578165  4.369487
-9    18     178  current smoker  4.106478  3.707156  4.505800
-10   18     180  current smoker  4.243394  3.838744  4.648043
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.754
-Model:                            OLS   Adj. R-squared:                  0.753
-Method:                 Least Squares   F-statistic:                     1995.
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          1.57e-200
-Time:                        16:30:51   Log-Likelihood:                -376.05
-No. Observations:                 654   AIC:                             756.1
-Df Residuals:                     652   BIC:                             765.1
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-Intercept     -5.4327      0.181    -29.939      0.000      -5.789      -5.076
-height         0.0520      0.001     44.662      0.000       0.050       0.054
-==============================================================================
-Omnibus:                       37.490   Durbin-Watson:                   1.608
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               91.349
-Skew:                           0.284   Prob(JB):                     1.46e-20
-Kurtosis:                       4.740   Cond. No.                     1.68e+03
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 1.68e+03. This might indicate that there are
-strong multicollinearity or other numerical problems.
-   dfb_Intercept  dfb_height   cooks_d  standard_resid  hat_diag  dffits_internal  student_resid    dffits
-0      -0.033804    0.030093  0.001309       -1.057161  0.002337        -0.051169      -1.057256 -0.051174
-1       0.185506   -0.203300  0.036133       -4.581471  0.003431        -0.268825      -4.653474 -0.273050
-2      -0.008109    0.007541  0.000049       -0.165262  0.003607        -0.009943      -0.165138 -0.009936
-3      -0.013031    0.012286  0.000113       -0.219538  0.004651        -0.015007      -0.219378 -0.014996
-4      -0.014213    0.012653  0.000232       -0.444809  0.002337        -0.021530      -0.444535 -0.021517
-Selected FP2 powers: (2.0, 3.0)
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                      y   R-squared:                       0.774
-Model:                            OLS   Adj. R-squared:                  0.773
-Method:                 Least Squares   F-statistic:                     1116.
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          4.55e-211
-Time:                        16:30:52   Log-Likelihood:                -347.63
-No. Observations:                 654   AIC:                             701.3
-Df Residuals:                     651   BIC:                             714.7
-Df Model:                           2                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-Intercept      1.0661      0.517      2.061      0.040       0.051       2.082
-t1            -0.0002   6.51e-05     -2.415      0.016      -0.000   -2.94e-05
-t2          1.404e-06   2.79e-07      5.036      0.000    8.56e-07    1.95e-06
-==============================================================================
-Omnibus:                       34.685   Durbin-Watson:                   1.611
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):              114.133
-Skew:                           0.029   Prob(JB):                     1.65e-25
-Kurtosis:                       5.046   Cond. No.                     1.28e+08
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 1.28e+08. This might indicate that there are
-strong multicollinearity or other numerical problems.
-Index(['current smoker', 'non-current smoker'], dtype='object')
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.060
-Model:                            OLS   Adj. R-squared:                  0.059
-Method:                 Least Squares   F-statistic:                     41.79
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):           1.99e-10
-Time:                        16:30:52   Log-Likelihood:                -813.88
-No. Observations:                 654   AIC:                             1632.
-Df Residuals:                     652   BIC:                             1641.
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-===============================================================================================
-                                  coef    std err          t      P>|t|      [0.025      0.975]
------------------------------------------------------------------------------------------------
-Intercept                       3.2769      0.104     31.407      0.000       3.072       3.482
-smoke[T.non-current smoker]    -0.7107      0.110     -6.464      0.000      -0.927      -0.495
-==============================================================================
-Omnibus:                       55.456   Durbin-Watson:                   1.094
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               67.952
-Skew:                           0.736   Prob(JB):                     1.76e-15
-Kurtosis:                       3.570   Cond. No.                         6.19
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-                                    0         1
-Intercept                    3.071986  3.481737
-smoke[T.non-current smoker] -0.926603 -0.494835
-Two-sample t-test: t = 6.464453, p = 0.000000
-           age4    N      Mean        SD
-0  (3.999, 8.0]  215  1.858228  0.420073
-1   (8.0, 10.0]  175  2.551571  0.519614
-2  (10.0, 12.0]  147  3.110728  0.639349
-3  (12.0, 18.0]  117  3.599427  0.795803
-Differences from first quartile:
- [0.69334352 1.25249998 1.74119944]
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.556
-Model:                            OLS   Adj. R-squared:                  0.554
-Method:                 Least Squares   F-statistic:                     271.5
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          3.37e-114
-Time:                        16:30:52   Log-Likelihood:                -568.57
-No. Observations:                 654   AIC:                             1145.
-Df Residuals:                     650   BIC:                             1163.
-Df Model:                           3                                         
-Covariance Type:            nonrobust                                         
-================================================================================================================
-                                                   coef    std err          t      P>|t|      [0.025      0.975]
-----------------------------------------------------------------------------------------------------------------
-Intercept                                        1.8582      0.039     47.061      0.000       1.781       1.936
-age4[T.Interval(8.0, 10.0, closed='right')]      0.6933      0.059     11.762      0.000       0.578       0.809
-age4[T.Interval(10.0, 12.0, closed='right')]     1.2525      0.062     20.214      0.000       1.131       1.374
-age4[T.Interval(12.0, 18.0, closed='right')]     1.7412      0.067     26.178      0.000       1.611       1.872
-==============================================================================
-Omnibus:                       36.869   Durbin-Watson:                   1.790
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               45.360
-Skew:                           0.524   Prob(JB):                     1.41e-10
-Kurtosis:                       3.752   Cond. No.                         4.31
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-             df      sum_sq    mean_sq           F         PR(>F)
-age4        3.0  273.034242  91.011414  271.506793  3.371791e-114
-Residual  650.0  217.885594   0.335209         NaN            NaN
-
-=============================================
-                            Model 1  Model 2 
----------------------------------------------
-Intercept                   3.2769   0.1402  
-                            (0.1043) (0.1312)
-smoke[T.non-current smoker] -0.7107  0.2089  
-                            (0.1099) (0.0806)
-age                                  0.2325  
-                                     (0.0082)
-R-squared                   0.0602   0.5782  
-R-squared Adj.              0.0588   0.5769  
-=============================================
-Standard errors in parentheses.
-   df_resid         ssr  df_diff     ss_diff           F         Pr(>F)
-0     652.0  461.350154      0.0         NaN         NaN            NaN
-1     651.0  207.083654      1.0  254.266499  799.326685  2.439468e-115
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.594
-Model:                            OLS   Adj. R-squared:                  0.592
-Method:                 Least Squares   F-statistic:                     317.2
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          8.05e-127
-Time:                        16:30:52   Log-Likelihood:                -539.29
-No. Observations:                 654   AIC:                             1087.
-Df Residuals:                     650   BIC:                             1105.
-Df Model:                           3                                         
-Covariance Type:            nonrobust                                         
-===================================================================================================
-                                      coef    std err          t      P>|t|      [0.025      0.975]
----------------------------------------------------------------------------------------------------
-Intercept                           2.1469      0.417      5.152      0.000       1.329       2.965
-smoke[T.non-current smoker]        -1.9049      0.425     -4.483      0.000      -2.739      -1.070
-age                                 0.0837      0.030      2.749      0.006       0.024       0.144
-age:smoke[T.non-current smoker]     0.1600      0.032      5.063      0.000       0.098       0.222
-==============================================================================
-Omnibus:                       34.303   Durbin-Watson:                   1.719
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               47.561
-Skew:                           0.449   Prob(JB):                     4.70e-11
-Kurtosis:                       3.969   Cond. No.                         377.
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.792
-Model:                            OLS   Adj. R-squared:                  0.790
-Method:                 Least Squares   F-statistic:                     492.2
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          6.97e-218
-Time:                        16:30:52   Log-Likelihood:                -321.42
-No. Observations:                 654   AIC:                             654.8
-Df Residuals:                     648   BIC:                             681.7
-Df Model:                           5                                         
-Covariance Type:            nonrobust                                         
-===================================================================================================
-                                      coef    std err          t      P>|t|      [0.025      0.975]
----------------------------------------------------------------------------------------------------
-Intercept                           8.1337      1.538      5.289      0.000       5.114      11.153
-smoke[T.non-current smoker]        -0.1479      0.317     -0.467      0.641      -0.770       0.474
-age                                 0.0480      0.022      2.192      0.029       0.005       0.091
-age:smoke[T.non-current smoker]     0.0226      0.024      0.956      0.340      -0.024       0.069
-height                             -0.1224      0.019     -6.356      0.000      -0.160      -0.085
-I(height ** 2)                      0.0005   6.19e-05      8.616      0.000       0.000       0.001
-==============================================================================
-Omnibus:                       27.945   Durbin-Watson:                   1.641
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               78.284
-Skew:                           0.003   Prob(JB):                     1.00e-17
-Kurtosis:                       4.695   Cond. No.                     2.45e+06
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 2.45e+06. This might indicate that there are
-strong multicollinearity or other numerical problems.
-   age           smoke  height       fit    se.fit
-0    9  current smoker     120  1.558399  0.151529
-1    9  current smoker     130  1.667333  0.129883
-2    9  current smoker     140  1.882868  0.118803
-3    9  current smoker     150  2.205005  0.113439
-4    9  current smoker     160  2.633742  0.110570
-    age  height           smoke      yhat     lower     upper
-0    18     160  current smoker  3.066116  2.663770  3.468462
-1    18     162  current smoker  3.164656  2.765081  3.564231
-2    18     164  current smoker  3.267459  2.870364  3.664555
-3    18     166  current smoker  3.374527  2.979518  3.769536
-4    18     168  current smoker  3.485859  3.092419  3.879299
-5    18     170  current smoker  3.601455  3.208915  3.993994
-6    18     172  current smoker  3.721314  3.328835  4.113794
-7    18     174  current smoker  3.845438  3.451987  4.238890
-8    18     176  current smoker  3.973826  3.578165  4.369487
-9    18     178  current smoker  4.106478  3.707156  4.505800
-10   18     180  current smoker  4.243394  3.838744  4.648043
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.754
-Model:                            OLS   Adj. R-squared:                  0.753
-Method:                 Least Squares   F-statistic:                     1995.
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          1.57e-200
-Time:                        19:13:11   Log-Likelihood:                -376.05
-No. Observations:                 654   AIC:                             756.1
-Df Residuals:                     652   BIC:                             765.1
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-Intercept     -5.4327      0.181    -29.939      0.000      -5.789      -5.076
-height         0.0520      0.001     44.662      0.000       0.050       0.054
-==============================================================================
-Omnibus:                       37.490   Durbin-Watson:                   1.608
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               91.349
-Skew:                           0.284   Prob(JB):                     1.46e-20
-Kurtosis:                       4.740   Cond. No.                     1.68e+03
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 1.68e+03. This might indicate that there are
-strong multicollinearity or other numerical problems.
-   dfb_Intercept  dfb_height   cooks_d  standard_resid  hat_diag  dffits_internal  student_resid    dffits
-0      -0.033804    0.030093  0.001309       -1.057161  0.002337        -0.051169      -1.057256 -0.051174
-1       0.185506   -0.203300  0.036133       -4.581471  0.003431        -0.268825      -4.653474 -0.273050
-2      -0.008109    0.007541  0.000049       -0.165262  0.003607        -0.009943      -0.165138 -0.009936
-3      -0.013031    0.012286  0.000113       -0.219538  0.004651        -0.015007      -0.219378 -0.014996
-4      -0.014213    0.012653  0.000232       -0.444809  0.002337        -0.021530      -0.444535 -0.021517
-Selected FP2 powers: (2.0, 3.0)
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                      y   R-squared:                       0.774
-Model:                            OLS   Adj. R-squared:                  0.773
-Method:                 Least Squares   F-statistic:                     1116.
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          4.55e-211
-Time:                        19:13:12   Log-Likelihood:                -347.63
-No. Observations:                 654   AIC:                             701.3
-Df Residuals:                     651   BIC:                             714.7
-Df Model:                           2                                         
-Covariance Type:            nonrobust                                         
-==============================================================================
-                 coef    std err          t      P>|t|      [0.025      0.975]
-------------------------------------------------------------------------------
-Intercept      1.0661      0.517      2.061      0.040       0.051       2.082
-t1            -0.0002   6.51e-05     -2.415      0.016      -0.000   -2.94e-05
-t2          1.404e-06   2.79e-07      5.036      0.000    8.56e-07    1.95e-06
-==============================================================================
-Omnibus:                       34.685   Durbin-Watson:                   1.611
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):              114.133
-Skew:                           0.029   Prob(JB):                     1.65e-25
-Kurtosis:                       5.046   Cond. No.                     1.28e+08
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-[2] The condition number is large, 1.28e+08. This might indicate that there are
-strong multicollinearity or other numerical problems.
-Index(['current smoker', 'non-current smoker'], dtype='object')
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.060
-Model:                            OLS   Adj. R-squared:                  0.059
-Method:                 Least Squares   F-statistic:                     41.79
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):           1.99e-10
-Time:                        19:13:12   Log-Likelihood:                -813.88
-No. Observations:                 654   AIC:                             1632.
-Df Residuals:                     652   BIC:                             1641.
-Df Model:                           1                                         
-Covariance Type:            nonrobust                                         
-===============================================================================================
-                                  coef    std err          t      P>|t|      [0.025      0.975]
------------------------------------------------------------------------------------------------
-Intercept                       3.2769      0.104     31.407      0.000       3.072       3.482
-smoke[T.non-current smoker]    -0.7107      0.110     -6.464      0.000      -0.927      -0.495
-==============================================================================
-Omnibus:                       55.456   Durbin-Watson:                   1.094
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               67.952
-Skew:                           0.736   Prob(JB):                     1.76e-15
-Kurtosis:                       3.570   Cond. No.                         6.19
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-                                    0         1
-Intercept                    3.071986  3.481737
-smoke[T.non-current smoker] -0.926603 -0.494835
-Two-sample t-test: t = 6.464453, p = 0.000000
-           age4    N      Mean        SD
-0  (3.999, 8.0]  215  1.858228  0.420073
-1   (8.0, 10.0]  175  2.551571  0.519614
-2  (10.0, 12.0]  147  3.110728  0.639349
-3  (12.0, 18.0]  117  3.599427  0.795803
-Differences from first quartile:
- [0.69334352 1.25249998 1.74119944]
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.556
-Model:                            OLS   Adj. R-squared:                  0.554
-Method:                 Least Squares   F-statistic:                     271.5
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          3.37e-114
-Time:                        19:13:12   Log-Likelihood:                -568.57
-No. Observations:                 654   AIC:                             1145.
-Df Residuals:                     650   BIC:                             1163.
-Df Model:                           3                                         
-Covariance Type:            nonrobust                                         
-================================================================================================================
-                                                   coef    std err          t      P>|t|      [0.025      0.975]
-----------------------------------------------------------------------------------------------------------------
-Intercept                                        1.8582      0.039     47.061      0.000       1.781       1.936
-age4[T.Interval(8.0, 10.0, closed='right')]      0.6933      0.059     11.762      0.000       0.578       0.809
-age4[T.Interval(10.0, 12.0, closed='right')]     1.2525      0.062     20.214      0.000       1.131       1.374
-age4[T.Interval(12.0, 18.0, closed='right')]     1.7412      0.067     26.178      0.000       1.611       1.872
-==============================================================================
-Omnibus:                       36.869   Durbin-Watson:                   1.790
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               45.360
-Skew:                           0.524   Prob(JB):                     1.41e-10
-Kurtosis:                       3.752   Cond. No.                         4.31
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-             df      sum_sq    mean_sq           F         PR(>F)
-age4        3.0  273.034242  91.011414  271.506793  3.371791e-114
-Residual  650.0  217.885594   0.335209         NaN            NaN
-
-=============================================
-                            Model 1  Model 2 
----------------------------------------------
-Intercept                   3.2769   0.1402  
-                            (0.1043) (0.1312)
-smoke[T.non-current smoker] -0.7107  0.2089  
-                            (0.1099) (0.0806)
-age                                  0.2325  
-                                     (0.0082)
-R-squared                   0.0602   0.5782  
-R-squared Adj.              0.0588   0.5769  
-=============================================
-Standard errors in parentheses.
-   df_resid         ssr  df_diff     ss_diff           F         Pr(>F)
-0     652.0  461.350154      0.0         NaN         NaN            NaN
-1     651.0  207.083654      1.0  254.266499  799.326685  2.439468e-115
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.594
-Model:                            OLS   Adj. R-squared:                  0.592
-Method:                 Least Squares   F-statistic:                     317.2
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          8.05e-127
-Time:                        19:13:12   Log-Likelihood:                -539.29
-No. Observations:                 654   AIC:                             1087.
-Df Residuals:                     650   BIC:                             1105.
-Df Model:                           3                                         
-Covariance Type:            nonrobust                                         
-===================================================================================================
-                                      coef    std err          t      P>|t|      [0.025      0.975]
----------------------------------------------------------------------------------------------------
-Intercept                           2.1469      0.417      5.152      0.000       1.329       2.965
-smoke[T.non-current smoker]        -1.9049      0.425     -4.483      0.000      -2.739      -1.070
-age                                 0.0837      0.030      2.749      0.006       0.024       0.144
-age:smoke[T.non-current smoker]     0.1600      0.032      5.063      0.000       0.098       0.222
-==============================================================================
-Omnibus:                       34.303   Durbin-Watson:                   1.719
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):               47.561
-Skew:                           0.449   Prob(JB):                     4.70e-11
-Kurtosis:                       3.969   Cond. No.                         377.
-==============================================================================
-
-Notes:
-[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                    fev   R-squared:                       0.792
-Model:                            OLS   Adj. R-squared:                  0.790
-Method:                 Least Squares   F-statistic:                     492.2
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):          6.97e-218
-Time:                        19:13:12   Log-Likelihood:                -321.42
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):          6.97e-218
+Time:                        20:27:57   Log-Likelihood:                -321.42
 No. Observations:                 654   AIC:                             654.8
 Df Residuals:                     648   BIC:                             681.7
 Df Model:                           5                                         
@@ -761,8 +251,8 @@ max      NaN  42.70500  46.620000
 Dep. Variable:                 Postwt   R-squared:                       0.314
 Model:                            OLS   Adj. R-squared:                  0.282
 Method:                 Least Squares   F-statistic:                     9.838
-Date:                Thu, 17 Dec 2026   Prob (F-statistic):           0.000303
-Time:                        19:13:12   Log-Likelihood:                -118.49
+Date:                Sun, 20 Dec 2026   Prob (F-statistic):           0.000303
+Time:                        20:27:57   Log-Likelihood:                -118.49
 No. Observations:                  46   AIC:                             243.0
 Df Residuals:                      43   BIC:                             248.5
 Df Model:                           2                                         
@@ -797,66 +287,3 @@ min      0.000000   14.000000   80.000000    1.000000  ...    0.000000    0.0000
 max      1.000000   45.000000  250.000000    3.000000  ...    1.000000    1.000000    6.000000  4990.000000
 
 [8 rows x 10 columns]
-           low      age      lwt     race    smoke      ptl       ht       ui      ftv       bwt
-count  189.000  189.000  189.000  189.000  189.000  189.000  189.000  189.000  189.000   189.000
-mean     0.312   23.238  129.815    1.847    0.392    0.196    0.063    0.148    0.794  2944.587
-std      0.465    5.299   30.579    0.918    0.489    0.493    0.244    0.356    1.059   729.214
-min      0.000   14.000   80.000    1.000    0.000    0.000    0.000    0.000    0.000   709.000
-25%      0.000   19.000  110.000    1.000    0.000    0.000    0.000    0.000    0.000  2414.000
-50%      0.000   23.000  121.000    1.000    0.000    0.000    0.000    0.000    0.000  2977.000
-75%      1.000   26.000  140.000    3.000    1.000    0.000    0.000    0.000    1.000  3487.000
-max      1.000   45.000  250.000    3.000    1.000    3.000    1.000    1.000    6.000  4990.000
-                                   Missing  Overall           0                 1
--------------------  ----------  ---------  ----------------  ----------------  ----------------
-n                                           189               130               59
-age, median [Q1,Q3]                      0  23.0 [19.0,26.0]  23.0 [19.0,28.0]  22.0 [19.5,25.0]
-lwt, median [Q1,Q3]                      0  54.5 [49.5,63.0]  55.6 [50.9,66.2]  54.0 [46.8,58.5]
-race, n (%)          black                  26 (13.8)         15 (11.5)         11 (18.6)
-                     other                  67 (35.4)         42 (32.3)         25 (42.4)
-                     white                  96 (50.8)         73 (56.2)         23 (39.0)
-smoke, n (%)         non-smoker             115 (60.8)        86 (66.2)         29 (49.2)
-                     smoker                 74 (39.2)         44 (33.8)         30 (50.8)
-ht, n (%)            0                      177 (93.7)        125 (96.2)        52 (88.1)
-                     1                      12 (6.3)          5 (3.8)           7 (11.9)
-ui, n (%)            0                      161 (85.2)        116 (89.2)        45 (76.3)
-                     1                      28 (14.8)         14 (10.8)         14 (23.7)
-ftv, median [Q1,Q3]  0                      100 (52.9)        64 (49.2)         36 (61.0)
-                     1                      47 (24.9)         36 (27.7)         11 (18.6)
-                     2                      42 (22.2)         30 (23.1)         12 (20.3)
-                 Generalized Linear Model Regression Results                  
-==============================================================================
-Dep. Variable:                    low   No. Observations:                  189
-Model:                            GLM   Df Residuals:                      183
-Model Family:                Binomial   Df Model:                            5
-Link Function:                  Logit   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:                -105.96
-Date:                Sun, 20 Dec 2026   Deviance:                       211.91
-Time:                        20:22:29   Pearson chi2:                     181.
-No. Iterations:                     4   Pseudo R-squ. (CS):             0.1134
-Covariance Type:            nonrobust                                         
-===================================================================================
-                      coef    std err          z      P>|z|      [0.025      0.975]
------------------------------------------------------------------------------------
-Intercept          -0.3866      0.898     -0.431      0.667      -2.146       1.373
-race[T.black]       1.3104      0.510      2.571      0.010       0.311       2.309
-race[T.other]       0.9557      0.417      2.290      0.022       0.138       1.774
-smoke[T.smoker]     1.0292      0.382      2.694      0.007       0.280       1.778
-lwt                -0.0266      0.014     -1.890      0.059      -0.054       0.001
-ui                  0.7785      0.439      1.773      0.076      -0.082       1.639
-===================================================================================
-                     0          1
-Intercept       -2.146  1.373e+00
-race[T.black]    0.311  2.309e+00
-race[T.other]    0.138  1.774e+00
-smoke[T.smoker]  0.280  1.778e+00
-lwt             -0.054  9.811e-04
-ui              -0.082  1.639e+00
-OR for smoker: 2.798743753347136
-
-Type II Wald ANOVA for Logistic Model:
-            chi2  P>chi2  df constraint
-Intercept  0.185   0.667              1
-race       8.676   0.013              2
-smoke      7.258   0.007              1
-lwt        3.573   0.059              1
-ui         3.142   0.076              1

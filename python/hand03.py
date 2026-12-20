@@ -28,7 +28,7 @@ class TeeLogger:
 
 
 orig_stdout = sys.stdout
-sys.stdout = TeeLogger("hand02.log")
+sys.stdout = TeeLogger("hand03.log")
 
 
 ##################
