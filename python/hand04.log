@@ -82,3 +82,127 @@ race, n (%)        Black             130 (28.6)   72 (32.1)    58 (25.1)
 apache, mean (SD)                 1  15.3 (7.1)   15.5 (7.3)   15.2 (6.9)
 temp0, mean (SD)                  0  100.4 (2.0)  100.4 (2.1)  100.5 (1.9)
 temp1, mean (SD)                 35  99.8 (2.0)   99.5 (1.9)   100.2 (2.1)
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 24 entries, 0 to 23
+Data columns (total 3 columns):
+ #   Column    Non-Null Count  Dtype   
+---  ------    --------------  -----   
+ 0   fecfat    24 non-null     float64 
+ 1   pilltype  24 non-null     category
+ 2   subject   24 non-null     category
+dtypes: category(2), float64(1)
+memory usage: 796.0 bytes
+None
+                Anova
+======================================
+         F Value Num DF  Den DF Pr > F
+--------------------------------------
+pilltype  6.2574 3.0000 15.0000 0.0057
+======================================
+
+             Mixed Linear Model Regression Results
+===============================================================
+Model:               MixedLM    Dependent Variable:    fecfat  
+No. Observations:    24         Method:                REML    
+No. Groups:          6          Scale:                 106.9991
+Min. group size:     4          Log-Likelihood:        -84.5559
+Max. group size:     4          Converged:             Yes     
+Mean group size:     4.0                                       
+---------------------------------------------------------------
+                    Coef.  Std.Err.   z    P>|z|  [0.025 0.975]
+---------------------------------------------------------------
+Intercept           17.417    7.742  2.250 0.024   2.242 32.591
+pilltype[T.Coated]  13.650    5.972  2.286 0.022   1.945 25.355
+pilltype[T.None]    20.667    5.972  3.461 0.001   8.961 32.372
+pilltype[T.Tablet]  -0.883    5.972 -0.148 0.882 -12.589 10.822
+Group Var          252.667   19.727                            
+===============================================================
+
+                         0       1
+Intercept            2.242  32.591
+pilltype[T.Coated]   1.945  25.355
+pilltype[T.None]     8.961  32.372
+pilltype[T.Tablet] -12.589  10.822
+Group Var           -1.376   6.099
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 455 entries, 0 to 454
+Data columns (total 23 columns):
+ #   Column    Non-Null Count  Dtype   
+---  ------    --------------  -----   
+ 0   id        455 non-null    float32 
+ 1   treat     455 non-null    category
+ 2   race      455 non-null    category
+ 3   apache    454 non-null    float32 
+ 4   o2del     168 non-null    float32 
+ 5   fate      455 non-null    category
+ 6   followup  455 non-null    float32 
+ 7   temp0     455 non-null    float32 
+ 8   temp1     420 non-null    float32 
+ 9   temp2     402 non-null    float32 
+ 10  temp3     418 non-null    float32 
+ 11  temp4     421 non-null    float32 
+ 12  temp5     422 non-null    float32 
+ 13  temp6     432 non-null    float32 
+ 14  temp7     413 non-null    float32 
+ 15  temp8     407 non-null    float32 
+ 16  temp9     401 non-null    float32 
+ 17  temp10    399 non-null    float32 
+ 18  temp11    402 non-null    float32 
+ 19  temp12    406 non-null    float32 
+ 20  temp13    403 non-null    float32 
+ 21  temp14    316 non-null    float32 
+ 22  temp15    382 non-null    float32 
+dtypes: category(3), float32(20)
+memory usage: 37.4 KB
+None
+                            Missing  Overall      Ibuprofen    Placebo
+-----------------  -----  ---------  -----------  -----------  -----------
+n                                    455          224          231
+fate, n (%)        Alive             279 (61.3)   140 (62.5)   139 (60.2)
+                   Dead              176 (38.7)   84 (37.5)    92 (39.8)
+race, n (%)        Black             130 (28.6)   72 (32.1)    58 (25.1)
+                   Other             32 (7.0)     15 (6.7)     17 (7.4)
+                   White             293 (64.4)   137 (61.2)   156 (67.5)
+apache, mean (SD)                 1  15.3 (7.1)   15.5 (7.3)   15.2 (6.9)
+temp0, mean (SD)                  0  100.4 (2.0)  100.4 (2.1)  100.5 (1.9)
+temp1, mean (SD)                 35  99.8 (2.0)   99.5 (1.9)   100.2 (2.1)
+               Mixed Linear Model Regression Results
+===================================================================
+Model:                 MixedLM    Dependent Variable:    value     
+No. Observations:      2296       Method:                ML        
+No. Groups:            328        Scale:                 0.3503    
+Min. group size:       7          Log-Likelihood:        -2503.8707
+Max. group size:       7          Converged:             Yes       
+Mean group size:       7.0                                         
+-------------------------------------------------------------------
+                        Coef.  Std.Err.    z    P>|z| [0.025 0.975]
+-------------------------------------------------------------------
+Intercept               37.997    0.072 524.499 0.000 37.855 38.139
+treat[T.Ibuprofen]      -0.234    0.104  -2.245 0.025 -0.439 -0.030
+time                    -0.072    0.009  -8.368 0.000 -0.089 -0.055
+time:treat[T.Ibuprofen] -0.099    0.012  -8.031 0.000 -0.123 -0.075
+Group Var                0.730    0.111                            
+===================================================================
+
+
+==================================================
+                        Model 1  Model 2  Model 3 
+--------------------------------------------------
+Intercept               37.9970  37.9970  37.9970 
+                        (0.0724) (0.0809) (0.0834)
+treat[T.Ibuprofen]      -0.2343  -0.2343  -0.2343 
+                        (0.1044) (0.1165) (0.1202)
+time                    -0.0718  -0.0718  -0.0718 
+                        (0.0086) (0.0140) (0.0112)
+time:treat[T.Ibuprofen] -0.0993  -0.0993  -0.0993 
+                        (0.0124) (0.0202) (0.0162)
+Group Var               2.0830   4.3029   4.2561  
+                        (0.1877) (0.4078) (0.5471)
+Group x time Cov                 -0.3451  0.0000  
+                                 (0.0543) (0.0000)
+time Var                         0.1074   0.0496  
+                                 (0.0122) (0.0055)
+==================================================
+Standard errors in parentheses.
+LRT m1 (RI) vs m3 (Diag RI+RS): Chisq = 245.9355, df = 2, p = 0.000000
+LRT m3 (Diag RI+RS) vs m2 (Full RI+RS): Chisq = 98.6214, df = 0, p = nan

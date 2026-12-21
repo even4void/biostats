@@ -1,5 +1,5 @@
 import sys
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -9,6 +9,8 @@ from lifelines import KaplanMeierFitter
 from plotnine import *
 from scipy import stats
 from statsmodels.formula.api import mixedlm
+from statsmodels.iolib.summary2 import summary_col
+from statsmodels.regression.mixed_linear_model import MixedLMParams
 from statsmodels.stats.anova import AnovaRM, anova_lm
 from tableone import TableOne
 
@@ -218,5 +220,98 @@ p = (
 )
 
 p.save("figs/fig-04-05.pdf", width=8, height=6)
+
+cc = (
+    dm.dropna(subset=["value"])
+    .groupby(["treat", "id"], observed=False)["value"]
+    .count()
+    .reset_index()
+)
+ids = cc.loc[cc["value"] == 7, "id"]
+
+dm3 = dm[dm["id"].isin(ids)].copy()
+dm3["id"] = dm3["id"].cat.remove_unused_categories()
+dm3 = dm3.rename(columns={"variable": "time"})
+time_map = {col: i for i, col in enumerate(temps)}
+dm3["time"] = dm3["time"].map(time_map).astype(float)
+
+m1 = mixedlm("value ~ time * treat", data=dm3, groups=dm3["id"]).fit(reml=False)
+print(m1.summary())
+
+# m2: Correlated random intercept + slope -> lmer(value ~ time * treat + (time | id))
+m2 = mixedlm(
+    "value ~ time * treat", data=dm3, groups=dm3["id"], re_formula="~time"
+).fit(reml=False)
+
+# m3: Uncorrelated (diagonal) random intercept + slope -> (1 | id) + (0 + time | id)
+free_cov = cast(Any, MixedLMParams).from_components(
+    fe_params=np.ones(4), cov_re=np.eye(2)
+)
+m3 = mixedlm(
+    "value ~ time * treat", data=dm3, groups=dm3["id"], re_formula="~time"
+).fit(reml=False, free=free_cov)
+
+# m4: Random slope only -> lmer(value ~ time * treat + (0 + time | id))
+m4 = mixedlm(
+    "value ~ time * treat", data=dm3, groups=dm3["id"], re_formula="~0 + time"
+).fit(reml=False)
+
+print(
+    summary_col(
+        [m1, m2, m3], stars=False, model_names=["Model 1", "Model 2", "Model 3"]
+    )
+)
+
+
+def lrt(mod_null, mod_alt, name_null, name_alt):
+    lr_stat = 2 * (mod_alt.llf - mod_null.llf)
+    df_diff = mod_alt.df_modelwc - mod_null.df_modelwc
+    p_val = stats.chi2.sf(lr_stat, df_diff)
+    print(
+        f"LRT {name_null} vs {name_alt}: Chisq = {lr_stat:.4f}, df = {df_diff}, p = {p_val:.6f}"
+    )
+
+
+# FIXME: check LRT values with R
+lrt(m1, m3, "m1 (RI)", "m3 (Diag RI+RS)")
+lrt(m3, m2, "m3 (Diag RI+RS)", "m2 (Full RI+RS)")
+
+re1 = pd.DataFrame.from_dict(m1.random_effects, orient="index")
+dm3["yhat1"] = m1.fittedvalues + dm3["id"].map(re1["Group"]).astype(float)
+
+re2 = pd.DataFrame.from_dict(m2.random_effects, orient="index")
+dm3["yhat2"] = (
+    m2.fittedvalues
+    + dm3["id"].map(re2["Group"]).astype(float)
+    + dm3["time"] * dm3["id"].map(re2["time"]).astype(float)
+)
+
+lbl_m1 = dm3[dm3["time"] == 6].groupby("treat", observed=False).first().reset_index()
+
+p1 = (
+    ggplot(dm3, aes(x="time", y="yhat1", color="treat"))
+    + geom_line(aes(group="id"), alpha=0.2)
+    + geom_text(data=lbl_m1, mapping=aes(label="treat"), ha="left", nudge_x=0.2)
+    + scale_x_continuous(breaks=range(7), labels=[str(x) for x in range(0, 14, 2)])
+    + scale_y_continuous(breaks=np.arange(31.5, 43.5, 1.5).tolist())
+    + scale_color_manual(name="", values=["steelblue", "orange"], guide=None)
+    + expand_limits(x=7)
+    + labs(x="Durée de suivi (heure)", y="Température (°C)", caption="Model 1")
+)
+
+p2 = (
+    ggplot(dm3, aes(x="time", y="yhat2", color="treat"))
+    + geom_line(aes(group="id"), alpha=0.2)
+    + geom_text(data=lbl_m1, mapping=aes(label="treat"), ha="left", nudge_x=0.2)
+    + scale_x_continuous(breaks=range(7), labels=[str(x) for x in range(0, 14, 2)])
+    + scale_y_continuous(breaks=np.arange(31.5, 43.5, 1.5).tolist())
+    + scale_color_manual(name="", values=["steelblue", "orange"], guide=None)
+    + expand_limits(x=7)
+    + labs(x="Durée de suivi (heure)", y="Température (°C)", caption="Model 2")
+)
+
+p_grid = p1 | p2
+
+p_grid.save("figs/fig-04-06.pdf", width=8, height=6)
 
 sys.stdout = orig_stdout
