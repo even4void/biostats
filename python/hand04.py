@@ -7,11 +7,12 @@ import pyreadr
 import statsmodels.api as sm
 from lifelines import KaplanMeierFitter
 from plotnine import *
+from rdatasets import data
 from scipy import stats
-from statsmodels.formula.api import mixedlm
+from statsmodels.formula.api import gee, mixedlm
 from statsmodels.iolib.summary2 import summary_col
 from statsmodels.regression.mixed_linear_model import MixedLMParams
-from statsmodels.stats.anova import AnovaRM, anova_lm
+from statsmodels.stats.anova import AnovaRM
 from tableone import TableOne
 
 theme_set(theme_minimal())
@@ -314,5 +315,61 @@ p2 = (
 p_grid = p1 | p2
 
 p_grid.save("figs/fig-04-06.pdf", width=8, height=6)
+
+dm3 = dm3.sort_values(["id", "time"]).reset_index(drop=True)
+
+# scale="fixed" to match scale.fix=TRUE in geeglm
+mg = gee(
+    "value ~ time * treat",
+    groups="id",
+    data=dm3,
+    family=sm.families.Gaussian(),
+    cov_struct=sm.cov_struct.Exchangeable(),
+).fit(scale="fixed")
+print(mg.summary())
+
+print("Robust covariance (vbeta):\n", mg.cov_robust)
+print("Naive covariance (vbeta.naiv):\n", mg.cov_naive)
+
+dm3["yhat3"] = mg.fittedvalues
+
+lbls = dm3[dm3["time"] == 6].groupby("treat", observed=False).first().reset_index()
+
+p = (
+    ggplot(dm3, aes(x="time", y="yhat3", color="treat"))
+    + geom_line(aes(group="id"), alpha=0.2)
+    + geom_text(data=lbls, mapping=aes(label="treat"), ha="left", nudge_x=-2)
+    + scale_x_continuous(breaks=range(6), labels=[str(x) for x in range(0, 12, 2)])
+    + scale_y_continuous(breaks=np.arange(36, 39, 0.5).tolist())
+    + scale_color_manual(name="", values=["steelblue", "orange"], guide=None)
+    + expand_limits(x=6)
+    + labs(x="Durée de suivi (heure)", y="Température (°C)", caption="Model GEE")
+)
+
+p.save("figs/fig-04-07.pdf", width=8, height=6)
+
+###############
+## Ohio data ##
+###############
+
+ohio = data("geepack", "ohio").iloc[:, 1:]
+print(ohio.describe())
+
+ohio["age"] = ohio["age"] + 9
+
+tab = pd.crosstab(
+    index=[ohio["age"], ohio["smoke"]],
+    columns=ohio["resp"],
+    values=ohio["resp"],
+    aggfunc="count",
+    margins=True,
+)
+
+prop = ohio.groupby(["age", "smoke"], observed=False)["resp"].agg(
+    N="count", Mean_resp="mean"
+)
+
+print(tab)
+print("\nProportion resp=1 by age and smoke:\n", prop)
 
 sys.stdout = orig_stdout
