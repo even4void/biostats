@@ -291,22 +291,23 @@ lbl_m1 = dm3[dm3["time"] == 6].groupby("treat", observed=False).first().reset_in
 p1 = (
     ggplot(dm3, aes(x="time", y="yhat1", color="treat"))
     + geom_line(aes(group="id"), alpha=0.2)
-    + geom_text(data=lbl_m1, mapping=aes(label="treat"), ha="left", nudge_x=0.2)
-    + scale_x_continuous(breaks=range(7), labels=[str(x) for x in range(0, 14, 2)])
+    + geom_text(
+        data=lbl_m1, mapping=aes(label="treat"), ha="left", nudge_x=-2, nudge_y=2
+    )
+    + scale_x_continuous(breaks=range(6), labels=[str(x) for x in range(0, 12, 2)])
     + scale_y_continuous(breaks=np.arange(31.5, 43.5, 1.5).tolist())
     + scale_color_manual(name="", values=["steelblue", "orange"], guide=None)
-    + expand_limits(x=7)
+    + expand_limits(x=6)
     + labs(x="Durée de suivi (heure)", y="Température (°C)", caption="Model 1")
 )
 
 p2 = (
     ggplot(dm3, aes(x="time", y="yhat2", color="treat"))
     + geom_line(aes(group="id"), alpha=0.2)
-    + geom_text(data=lbl_m1, mapping=aes(label="treat"), ha="left", nudge_x=0.2)
-    + scale_x_continuous(breaks=range(7), labels=[str(x) for x in range(0, 14, 2)])
+    + scale_x_continuous(breaks=range(6), labels=[str(x) for x in range(0, 12, 2)])
     + scale_y_continuous(breaks=np.arange(31.5, 43.5, 1.5).tolist())
     + scale_color_manual(name="", values=["steelblue", "orange"], guide=None)
-    + expand_limits(x=7)
+    + expand_limits(x=6)
     + labs(x="Durée de suivi (heure)", y="Température (°C)", caption="Model 2")
 )
 
