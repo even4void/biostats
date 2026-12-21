@@ -2,12 +2,12 @@ import sys
 
 import numpy as np
 import pandas as pd
+import pyreadr
 import statsmodels.api as sm
 from plotnine import *
 from rdatasets import data
 from statsmodels.formula.api import glm
 from tableone import TableOne
-from scipy.stats import chi2
 
 theme_set(theme_minimal())
 pd.set_option("display.precision", 3)
@@ -142,14 +142,12 @@ pp["upper"] = ci[:, 1]
 
 aov = anova_res.summary_frame()
 pval = "\n".join(
-        [f"χ²(1) = {row['chi2']:.1f} P = {row['P>chi2']:.3f}" for idx, row in aov.iterrows() if idx == "lwt"]
+    [
+        f"χ²(1) = {row['chi2']:.1f} P = {row['P>chi2']:.3f}"
+        for idx, row in aov.iterrows()
+        if idx == "lwt"
+    ]
 )
-
-# NOTE: p-value for the whole model
-# chi2_stat = m.null_deviance - m.deviance
-# df_model = int(m.df_model)
-# p_val = chi2.sf(chi2_stat, df_model)
-# pval = f"χ²({df_model}) = {chi2_stat:.1f}, P = {p_val:.3f}"
 
 p = (
     ggplot(pp, aes(x="lwt", y="yhat", color="smoke", fill="smoke"))
@@ -164,5 +162,79 @@ p = (
 )
 
 p.save("figs/fig-03-04.pdf", width=8, height=6)
+
+###############
+## hdis data ##
+###############
+
+hdis = pyreadr.read_r("../data/hdis.rda")["hdis"].copy()
+print(hdis.info())
+
+hdis["prop"] = hdis["hdis"] / hdis["total"]
+print(hdis.pivot(index="bpress", columns="chol", values="prop").round(2))
+
+_labs = [111.5, 121.5, 131.5, 141.5, 151.5, 161.5, 176.5, 191.5]
+hdis["bpress"] = np.repeat(_labs, 7)
+d = hdis.groupby("bpress", as_index=False)[["hdis", "total"]].sum()
+d["prop"] = d["hdis"] / d["total"]
+
+m = sm.GLM(
+    d["prop"],
+    sm.add_constant(d["bpress"]),
+    family=sm.families.Binomial(),
+    freq_weights=d["total"],
+).fit()
+d["yhat"] = m.predict(sm.add_constant(d["bpress"]))
+print(d)
+
+grd = pd.DataFrame({"bpress": np.linspace(d["bpress"].min(), d["bpress"].max(), 200)})
+grd["yhat"] = m.predict(sm.add_constant(grd["bpress"]))
+
+p = (
+    ggplot(d, aes(x="bpress", y="prop"))
+    + geom_point()
+    + geom_line(data=grd, mapping=aes(x="bpress", y="yhat"), color="lightcoral", size=1)
+    + labs(
+        x="Blodd pressure (mm Hg)",
+        y="Proportion CHD",
+        caption="Observed vs. fitted proportions",
+    )
+)
+
+p.save("figs/fig-03-05.pdf", width=8, height=6)
+
+####################
+## schoolinf data ##
+####################
+
+schoolinf = pyreadr.read_r("../data/schoolinf.rda")["schoolinf"].copy()
+print(schoolinf.info())
+
+p = (
+    ggplot(schoolinf, aes(x="days", y="count"))
+    + geom_point()
+    + geom_smooth(method="loess", color="lightcoral")
+    + labs(x="No. days", y="No. students diagnosed")
+)
+
+p.save("figs/fig-03-06.pdf", width=8, height=6)
+
+m1 = glm("count ~ days", data=schoolinf, family=sm.families.Poisson()).fit()
+print(m1.summary())
+
+m2 = glm("count ~ days", data=schoolinf, family=sm.families.Poisson()).fit(scale="X2")
+print(m2.summary())
+
+dd = pd.DataFrame({"days": np.arange(0, 151, 2)})
+dd["yhat"] = m2.predict(dd)
+
+p = (
+    ggplot(schoolinf, aes(x="days", y="count"))
+    + geom_point()
+    + geom_line(data=dd, mapping=aes(x="days", y="yhat"), color="lightcoral", size=1)
+    + labs(x="No. days", y="No. students diagnosed")
+)
+
+p.save("figs/fig-03-07.pdf", width=8, height=6)
 
 sys.stdout = orig_stdout
