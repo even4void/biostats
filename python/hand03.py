@@ -242,6 +242,7 @@ p.save("figs/fig-03-07.pdf", width=8, height=6)
 ###############
 ## lung data ##
 ###############
+
 # NOTE: survival::lung renamed to survival::cancer
 lung = data("survival", "cancer").iloc[:, 1:]
 print(lung.info())
@@ -298,16 +299,41 @@ p.save("figs/fig-03-08.pdf", width=8, height=6)
 
 male = lung[lung["sex"] == "Male"]
 female = lung[lung["sex"] == "Female"]
-lr = logrank_test(male["time"], female["time"], event_observed_A=male["event"], event_observed_B=female["event"])
+lr = logrank_test(
+    male["time"],
+    female["time"],
+    event_observed_A=male["event"],
+    event_observed_B=female["event"],
+)
 lr.print_summary()
 
-lung_cox = pd.get_dummies(lung[["time", "event", "sex", "age"]], drop_first=True, dtype=float)
+lung_cox = pd.get_dummies(
+    lung[["time", "event", "sex", "age"]], drop_first=True, dtype=float
+)
 cph = CoxPHFitter()
-cph.fit(lung_cox[["time", "event", "sex_Female"]], duration_col="time", event_col="event")
+cph.fit(
+    lung_cox[["time", "event", "sex_Female"]], duration_col="time", event_col="event"
+)
 cph.print_summary()
 
 cph_strat = CoxPHFitter()
 cph_strat.fit(lung_cox, duration_col="time", event_col="event", strata=["age"])
 cph_strat.print_summary()
+
+##############
+## PBC data ##
+##############
+
+pbc = pyreadr.read_r("../data/pbc.rda")["pbc"].copy()
+
+pbc["rx"] = pd.Categorical(
+    pbc["rx"].map({1: "Placebo", 2: "DPCA"}), categories=["Placebo", "DPCA"]
+)
+pbc["sex"] = pd.Categorical(pbc["sex"].map({0: "M", 1: "F"}), categories=["M", "F"])
+pbc["age4"] = pd.qcut(pbc["age"], q=4)
+
+for col in ["rx", "sex", "age4"]:
+    print(f"\nCross-tabulation of status by {col}:")
+    print(pd.crosstab(pbc[col], pbc["status"], margins=True))
 
 sys.stdout = orig_stdout

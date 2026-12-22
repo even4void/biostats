@@ -199,3 +199,250 @@ Covariance Type:            nonrobust
 Intercept      1.9902      0.075     26.611      0.000       1.844       2.137
 days          -0.0175      0.002    -11.350      0.000      -0.020      -0.014
 ==============================================================================
+           low      age      lwt     race    smoke      ptl       ht       ui      ftv       bwt
+count  189.000  189.000  189.000  189.000  189.000  189.000  189.000  189.000  189.000   189.000
+mean     0.312   23.238  129.815    1.847    0.392    0.196    0.063    0.148    0.794  2944.587
+std      0.465    5.299   30.579    0.918    0.489    0.493    0.244    0.356    1.059   729.214
+min      0.000   14.000   80.000    1.000    0.000    0.000    0.000    0.000    0.000   709.000
+25%      0.000   19.000  110.000    1.000    0.000    0.000    0.000    0.000    0.000  2414.000
+50%      0.000   23.000  121.000    1.000    0.000    0.000    0.000    0.000    0.000  2977.000
+75%      1.000   26.000  140.000    3.000    1.000    0.000    0.000    0.000    1.000  3487.000
+max      1.000   45.000  250.000    3.000    1.000    3.000    1.000    1.000    6.000  4990.000
+                                   Missing  Overall           0                 1
+-------------------  ----------  ---------  ----------------  ----------------  ----------------
+n                                           189               130               59
+age, median [Q1,Q3]                      0  23.0 [19.0,26.0]  23.0 [19.0,28.0]  22.0 [19.5,25.0]
+lwt, median [Q1,Q3]                      0  54.5 [49.5,63.0]  55.6 [50.9,66.2]  54.0 [46.8,58.5]
+race, n (%)          black                  26 (13.8)         15 (11.5)         11 (18.6)
+                     other                  67 (35.4)         42 (32.3)         25 (42.4)
+                     white                  96 (50.8)         73 (56.2)         23 (39.0)
+smoke, n (%)         non-smoker             115 (60.8)        86 (66.2)         29 (49.2)
+                     smoker                 74 (39.2)         44 (33.8)         30 (50.8)
+ht, n (%)            0                      177 (93.7)        125 (96.2)        52 (88.1)
+                     1                      12 (6.3)          5 (3.8)           7 (11.9)
+ui, n (%)            0                      161 (85.2)        116 (89.2)        45 (76.3)
+                     1                      28 (14.8)         14 (10.8)         14 (23.7)
+ftv, median [Q1,Q3]  0                      100 (52.9)        64 (49.2)         36 (61.0)
+                     1                      47 (24.9)         36 (27.7)         11 (18.6)
+                     2                      42 (22.2)         30 (23.1)         12 (20.3)
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:                    low   No. Observations:                  189
+Model:                            GLM   Df Residuals:                      183
+Model Family:                Binomial   Df Model:                            5
+Link Function:                  Logit   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -105.96
+Date:                Tue, 22 Dec 2026   Deviance:                       211.91
+Time:                        11:26:36   Pearson chi2:                     181.
+No. Iterations:                     4   Pseudo R-squ. (CS):             0.1134
+Covariance Type:            nonrobust                                         
+===================================================================================
+                      coef    std err          z      P>|z|      [0.025      0.975]
+-----------------------------------------------------------------------------------
+Intercept          -0.3866      0.898     -0.431      0.667      -2.146       1.373
+race[T.black]       1.3104      0.510      2.571      0.010       0.311       2.309
+race[T.other]       0.9557      0.417      2.290      0.022       0.138       1.774
+smoke[T.smoker]     1.0292      0.382      2.694      0.007       0.280       1.778
+lwt                -0.0266      0.014     -1.890      0.059      -0.054       0.001
+ui                  0.7785      0.439      1.773      0.076      -0.082       1.639
+===================================================================================
+                     0          1
+Intercept       -2.146  1.373e+00
+race[T.black]    0.311  2.309e+00
+race[T.other]    0.138  1.774e+00
+smoke[T.smoker]  0.280  1.778e+00
+lwt             -0.054  9.811e-04
+ui              -0.082  1.639e+00
+OR for smoker: 2.798743753347136
+
+Type II Wald ANOVA for Logistic Model:
+            chi2  P>chi2  df constraint
+Intercept  0.185   0.667              1
+race       8.676   0.013              2
+smoke      7.258   0.007              1
+lwt        3.573   0.059              1
+ui         3.142   0.076              1
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 56 entries, 0 to 55
+Data columns (total 4 columns):
+ #   Column  Non-Null Count  Dtype   
+---  ------  --------------  -----   
+ 0   bpress  56 non-null     category
+ 1   chol    56 non-null     category
+ 2   hdis    56 non-null     int32   
+ 3   total   56 non-null     int32   
+dtypes: category(2), int32(2)
+memory usage: 1.4 KB
+None
+chol     <200  200-209  210-219  220-244  245-259  260-284  >284
+bpress                                                          
+<117     0.04     0.00     0.00     0.00     0.00     0.05  0.00
+117-126  0.00     0.07     0.04     0.12     0.00     0.23  0.05
+127-136  0.03     0.00     0.10     0.02     0.00     0.08  0.14
+137-146  0.02     0.00     0.00     0.07     0.13     0.06  0.17
+147-156  0.05     0.00     0.00     0.10     0.11     0.25  0.06
+157-166  0.08     0.00     0.00     0.07     0.00     0.15  0.33
+167-186  0.14     0.00     0.00     0.07     0.40     0.38  0.21
+>186     0.20     0.00     0.50     0.10     0.14     0.14  0.14
+   bpress  hdis  total   prop   yhat
+0   111.5     3    156  0.019  0.033
+1   121.5    17    252  0.067  0.042
+2   131.5    12    284  0.042  0.053
+3   141.5    16    271  0.059  0.067
+4   151.5    12    139  0.086  0.084
+5   161.5     8     85  0.094  0.104
+6   176.5    16     99  0.162  0.144
+7   191.5     8     43  0.186  0.194
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 109 entries, 0 to 108
+Data columns (total 2 columns):
+ #   Column  Non-Null Count  Dtype
+---  ------  --------------  -----
+ 0   days    109 non-null    int32
+ 1   count   109 non-null    int32
+dtypes: int32(2)
+memory usage: 1004.0 bytes
+None
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:                  count   No. Observations:                  109
+Model:                            GLM   Df Residuals:                      107
+Model Family:                 Poisson   Df Model:                            1
+Link Function:                    Log   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -194.55
+Date:                Tue, 22 Dec 2026   Deviance:                       101.17
+Time:                        11:26:37   Pearson chi2:                     85.0
+No. Iterations:                     4   Pseudo R-squ. (CS):             0.6492
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      1.9902      0.084     23.712      0.000       1.826       2.155
+days          -0.0175      0.002    -10.114      0.000      -0.021      -0.014
+==============================================================================
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:                  count   No. Observations:                  109
+Model:                            GLM   Df Residuals:                      107
+Model Family:                 Poisson   Df Model:                            1
+Link Function:                    Log   Scale:                         0.79394
+Method:                          IRLS   Log-Likelihood:                -245.05
+Date:                Tue, 22 Dec 2026   Deviance:                       101.17
+Time:                        11:26:37   Pearson chi2:                     85.0
+No. Iterations:                     6   Pseudo R-squ. (CS):             0.7327
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      1.9902      0.075     26.611      0.000       1.844       2.137
+days          -0.0175      0.002    -11.350      0.000      -0.020      -0.014
+==============================================================================
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 228 entries, 0 to 227
+Data columns (total 10 columns):
+ #   Column     Non-Null Count  Dtype  
+---  ------     --------------  -----  
+ 0   inst       227 non-null    float64
+ 1   time       228 non-null    int64  
+ 2   status     228 non-null    int64  
+ 3   age        228 non-null    int64  
+ 4   sex        228 non-null    int64  
+ 5   ph.ecog    227 non-null    float64
+ 6   ph.karno   227 non-null    float64
+ 7   pat.karno  225 non-null    float64
+ 8   meal.cal   181 non-null    float64
+ 9   wt.loss    214 non-null    float64
+dtypes: float64(6), int64(4)
+memory usage: 17.9 KB
+None
+Median survival: 310.0
+1      1.000
+21     0.965
+41     0.952
+61     0.921
+81     0.890
+101    0.864
+121    0.837
+141    0.815
+161    0.780
+181    0.713
+Name: KM_estimate, dtype: float64
+<lifelines.StatisticalResult: logrank_test>
+               t_0 = -1
+ null_distribution = chi squared
+degrees_of_freedom = 1
+         test_name = logrank_test
+
+---
+ test_statistic      p  -log2(p)
+          10.33 <0.005      9.57
+<lifelines.CoxPHFitter: fitted with 228 total observations, 63 right-censored observations>
+             duration col = 'time'
+                event col = 'event'
+      baseline estimation = breslow
+   number of observations = 228
+number of events observed = 165
+   partial log-likelihood = -744.59
+         time fit was run = 2026-12-22 10:26:37 UTC
+
+---
+            coef exp(coef)  se(coef)  coef lower 95%  coef upper 95% exp(coef) lower 95% exp(coef) upper 95%
+covariate                                                                                                   
+sex_Female -0.53      0.59      0.17           -0.86           -0.20                0.42                0.82
+
+            cmp to     z      p  -log2(p)
+covariate                                
+sex_Female    0.00 -3.18 <0.005      9.39
+---
+Concordance = 0.58
+Partial AIC = 1491.19
+log-likelihood ratio test = 10.63 on 1 df
+-log2(p) of ll-ratio test = 9.81
+
+<lifelines.CoxPHFitter: fitted with 228 total observations, 63 right-censored observations>
+             duration col = 'time'
+                event col = 'event'
+                   strata = age
+      baseline estimation = breslow
+   number of observations = 228
+number of events observed = 165
+   partial log-likelihood = -209.17
+         time fit was run = 2026-12-22 10:26:37 UTC
+
+---
+            coef exp(coef)  se(coef)  coef lower 95%  coef upper 95% exp(coef) lower 95% exp(coef) upper 95%
+covariate                                                                                                   
+sex_Female -0.64      0.52      0.21           -1.06           -0.23                0.35                0.80
+
+            cmp to     z      p  -log2(p)
+covariate                                
+sex_Female    0.00 -3.04 <0.005      8.73
+---
+Concordance = 0.57
+Partial AIC = 420.34
+log-likelihood ratio test = 9.79 on 1 df
+-log2(p) of ll-ratio test = 9.15
+
+
+Cross-tabulation of status by rx:
+status     0    1  All
+rx                    
+Placebo   93   65  158
+DPCA      94   60  154
+All      187  125  312
+
+Cross-tabulation of status by sex:
+status    0    1  All
+sex                  
+M        14   22   36
+F       173  103  276
+All     187  125  312
+
+Cross-tabulation of status by age4:
+status                          0    1  All
+age4                                       
+(26.276999999999997, 42.239]   59   19   78
+(42.239, 49.795]               52   26   78
+(49.795, 56.715]               41   37   78
+(56.715, 78.439]               35   43   78
+All                           187  125  312
