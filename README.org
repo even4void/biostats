@@ -21,7 +21,7 @@ Versions:
 ** Work in progress
 
 Estimated progress: 20%.
-(R: 4/4, Stata: 4/4, Python: 2/4, Wolfram: 1/4)
+(R: 4/4, Stata: 4/4, Python: 3/4, Wolfram: 1/4)
 
 Be aware this is wip and highly subjected to =git push -f=.
 

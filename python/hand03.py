@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import pyreadr
 import statsmodels.api as sm
+from lifelines import CoxPHFitter, KaplanMeierFitter
+from lifelines.statistics import logrank_test
 from plotnine import *
 from rdatasets import data
 from statsmodels.formula.api import glm
@@ -236,5 +238,76 @@ p = (
 )
 
 p.save("figs/fig-03-07.pdf", width=8, height=6)
+
+###############
+## lung data ##
+###############
+# NOTE: survival::lung renamed to survival::cancer
+lung = data("survival", "cancer").iloc[:, 1:]
+print(lung.info())
+
+lung["event"] = (lung["status"] == 2).astype(int)
+lung["sex"] = pd.Categorical(
+    lung["sex"].map({1: "Male", 2: "Female"}), categories=["Male", "Female"]
+)
+
+kmf = KaplanMeierFitter()
+kmf.fit(lung["time"], event_observed=lung["event"])
+print("Median survival:", kmf.median_survival_time_)
+
+tt = np.arange(1, 201, 20)
+print(kmf.survival_function_at_times(tt))
+
+_km = []
+_censored = []
+for sex_val in ["Male", "Female"]:
+    sub = lung[lung["sex"] == sex_val]
+    _kmf_g = KaplanMeierFitter()
+    _kmf_g.fit(sub["time"], event_observed=sub["event"], label=sex_val)
+    sf = _kmf_g.survival_function_.reset_index()
+    sf.columns = ["time", "surv"]
+    ci_g = _kmf_g.confidence_interval_
+    sf["lower"] = ci_g.iloc[:, 0].values
+    sf["upper"] = ci_g.iloc[:, 1].values
+    sf["sex"] = sex_val
+    _km.append(sf)
+
+cens_times = sub.loc[sub["event"] == 0, "time"]
+if len(cens_times) > 0:
+    cens_surv = _kmf_g.survival_function_at_times(cens_times).values
+    _censored.append(
+        pd.DataFrame({"time": cens_times.values, "surv": cens_surv, "sex": sex_val})
+    )
+    km = pd.concat(_km, ignore_index=True)
+
+km["sex"] = pd.Categorical(km["sex"], categories=["Male", "Female"])
+censored = pd.concat(_censored, ignore_index=True)
+
+p = (
+    ggplot(km, aes(x="time", y="surv", color="sex", fill="sex"))
+    + geom_step(size=1)
+    + geom_ribbon(aes(ymin="lower", ymax="upper"), alpha=0.2, color="none")
+    + geom_point(data=censored, shape="+", size=3, color="#808080")
+    + scale_color_manual(name="", values=["steelblue", "orange"])
+    + scale_fill_manual(name="", values=["steelblue", "orange"], guide=None)
+    + theme(legend_position=(0.85, 0.85))
+    + labs(x="Followup time (hr.)", y="Probability survival")
+)
+
+p.save("figs/fig-03-08.pdf", width=8, height=6)
+
+male = lung[lung["sex"] == "Male"]
+female = lung[lung["sex"] == "Female"]
+lr = logrank_test(male["time"], female["time"], event_observed_A=male["event"], event_observed_B=female["event"])
+lr.print_summary()
+
+lung_cox = pd.get_dummies(lung[["time", "event", "sex", "age"]], drop_first=True, dtype=float)
+cph = CoxPHFitter()
+cph.fit(lung_cox[["time", "event", "sex_Female"]], duration_col="time", event_col="event")
+cph.print_summary()
+
+cph_strat = CoxPHFitter()
+cph_strat.fit(lung_cox, duration_col="time", event_col="event", strata=["age"])
+cph_strat.print_summary()
 
 sys.stdout = orig_stdout
